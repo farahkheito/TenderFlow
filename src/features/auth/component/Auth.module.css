@@ -1,0 +1,412 @@
+/* ── الألوان والمتغيرات الخاصة بـ Lumina وعراقة التصميم ── */
+.scene {
+  --gold: #44b1aa;
+  --gold-light: #09c5d6;
+  --gold-dim: #44b1aa;
+  --bg: #030d16;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-hover: rgba(255, 255, 255, 0.07);
+  --border: #44b1aa;
+  --border-focus: rgba(110, 199, 201, 0.55);
+  --text: #f0ead8;
+  --text-muted: rgba(240, 234, 216, 0.45);
+  --error: #e07070;
+
+  position: relative;
+  z-index: 10;
+  perspective: 1200px;
+  width: min(480px, 95vw);
+  direction: rtl; /* دعم التصفح العربي بشكل افتراضي للداخل */
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+}
+
+/* ── الكرات المضيئة الخلفية (Glow Orbs) ── */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: -1;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.orb1 { width: 600px; height: 600px; background: radial-gradient(circle, rgba(140,100,40,.22), transparent 70%); top: -150px; left: -150px; animation-delay: 0s; }
+.orb2 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(60,50,120,.18), transparent 70%); bottom: -100px; right: -100px; animation-delay: -9s; }
+.orb3 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(100,60,30,.14), transparent 70%); top: 40%; left: 50%; transform: translate(-50%, -50%); animation-delay: -4s; }
+
+@keyframes drift {
+  0%   { transform: translate(0, 0); }
+  100% { transform: translate(40px, 30px); }
+}
+
+/* ── الكرت الزجاجي الفخم (Glassmorphism Card) ── */
+.card {
+  background: rgba(4, 39, 63, 0.45);
+  backdrop-filter: blur(32px) saturate(150%);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 45px 40px 40px;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(110, 189, 201, 0.06) inset,
+    0 40px 80px rgba(0,0,0,.6),
+    0 0 120px rgba(140,100,40,.06);
+  animation: cardIn .9s cubic-bezier(.16,1,.3,1) both;
+  height: 640px; 
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(40px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* خط الوميض الذهبي العلوي للكرت */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.6;
+}
+
+/* ── الشعار والترويسة ── */
+.logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(13, 48, 63, 0.08);
+  margin-bottom: 14px;
+  animation: logoGlow 3s ease-in-out infinite alternate;
+}
+.logo-mark svg { width: 24px; height: 24px; }
+
+@keyframes logoGlow {
+  from { box-shadow: 0 0 0 0 rgba(201,169,110,0); }
+  to   { box-shadow: 0 0 20px 4px rgba(201,169,110,.15); }
+}
+
+.logo h1 {
+  font-family: serif !important;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: .08em;
+  color: var(--gold-light);
+}
+
+.logo p {
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: .05em;
+  margin-top: 6px;
+}
+
+.mainLogo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px; /* ليتناسق مع حواف الإطار الجميل */
+
+  /* 🪄 الخدعة البرمجية السحرية لتفريغ الخلفية البيضاء وجعلها شفافة */
+  mix-blend-mode: screen; 
+
+  /* 💡 لإعطاء اللوغو توهجاً تركوازياً رائعاً مثل الأيقونات القديمة */
+}
+
+
+/* 🛠️ كود تثبيت وتلوين خلفية النجوم المتحركة بالكامل */
+.bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1; /* يبقى خلف الكرت الزجاجي دائماً */
+  
+  /* جعل الخلفية تقرأ المتغير الداكن الجديد */
+  background-color: var(--bg); 
+}
+
+
+
+
+/* ── أزرار التبديل الـ Tabs ── */
+.tabs {
+  display: flex;
+  gap: 2px;
+  background: rgba(255,255,255,.04);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 3px;
+  margin-bottom: 32px;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border: none;
+  background: transparent;
+  transition: all .3s ease;
+}
+
+.tab.active {
+  background: rgba(201,169,110,.12);
+  color: var(--gold-light);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* ── حقول الإدخال وهيكلتها (RTL Optimized) ── */
+.field {
+  position: relative;
+  margin-bottom: 20px;
+  text-align: right;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  transition: color .25s;
+}
+
+.field:focus-within label { color: var(--gold); }
+
+.input-wrap { position: relative; }
+
+.field input {
+  width: 100%;
+  padding: 13px 44px 13px 44px; /* مسافة متساوية لليمين واليسار لتتسع للأيقونات وعين الباسورد */
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(201,169,110,.15);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: all .3s ease;
+  caret-color: var(--gold);
+}
+
+.field input::placeholder { color: rgba(240,234,216,.2); }
+
+.field input:focus {
+  background: rgba(201,169,110,.06);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(201,169,110,.08), 0 0 20px rgba(201,169,110,.06);
+}
+
+/* تم تعديل مكان الأيقونة لتظهر على اليمين بدلاً من اليسار لأن الكود عربي */
+.field-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(110, 166, 201, 0.4);
+  transition: color .25s;
+  pointer-events: none;
+}
+
+.field:focus-within .field-icon { color: var(--gold); }
+
+/* زر إظهار وإخفاء الباسورد يبقى على اليسار */
+.eye-btn {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(201,169,110,.35);
+  transition: color .2s;
+  padding: 0;
+}
+.eye-btn:hover { color: var(--gold); }
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* ── شروط الاستخدام وقفل النموذج ── */
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 24px;
+  text-align: right;
+}
+
+.agree input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.agree label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.agree a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+/* ── نسيت كلمة المرور ── */
+.forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -10px;
+  margin-bottom: 20px;
+}
+
+.forgot {
+  font-size: 12px;
+  color: var(--gold-dim);
+  text-decoration: none;
+  transition: color .2s;
+}
+.forgot:hover { color: var(--gold); }
+
+/* ── الزر الرئيسي الفخم الذهبي ── */
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--gold-dim) 0%, var(--gold) 50%, #4d7478 100%);
+  border: none;
+  border-radius: 10px;
+  color: #1a1200;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all .3s ease;
+  margin-bottom: 12px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(201,169,110,.35), 0 2px 8px rgba(201,169,110,.2);
+}
+
+.btn-primary:active { transform: translateY(0) scale(.98); }
+
+/* رابط الانتقال السفلي */
+.switch {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.switch a {
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color .2s;
+  margin-right: 4px;
+}
+.switch a:hover { color: var(--gold-light); }
+
+/* تصميم تأثير التموج البصري */
+.ripple {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  transform: scale(0);
+  animation: ripple-effect 0.6s linear;
+  pointer-events: none;
+}
+
+@keyframes ripple-effect {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+.formWrap {
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.formWrap::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── شريط النجاح الزجاجي الفخم ── */
+.successBanner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(68, 177, 170, 0.15);
+  border: 1px solid rgba(68, 177, 170, 0.4);
+  backdrop-filter: blur(8px);
+  color: #09c5d6;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 20px;
+  animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.successIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(9, 197, 214, 0.2);
+  color: #09c5d6;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

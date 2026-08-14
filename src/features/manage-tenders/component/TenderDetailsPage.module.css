@@ -1,0 +1,221 @@
+/* TenderDetailsPage.module.css */
+
+.pageWrapper {
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  padding: 24px 32px;
+  box-sizing: border-box;
+}
+
+/* ──────────────── زر العودة والرأس ──────────────── */
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  padding-bottom: 16px;
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: white;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  border-radius: 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.backBtn:hover {
+  background: #f8fafc;
+  border-color: #2dd4bf;
+  color: #0f766e;
+}
+
+.pageHeader h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 4px 0;
+}
+
+.pageHeader p {
+  font-size: 13.5px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* ──────────────── كروت الأقسام ──────────────── */
+.card {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 16px;
+  color: #0f172a;
+  font-weight: 700;
+  border-bottom: 2px solid rgba(45, 212, 191, 0.25);
+  padding-bottom: 10px;
+}
+
+/* ──────────────── قسم التحكم الفني والمالي ──────────────── */
+.evalCard {
+  border-right: 5px solid #0ea5e9;
+  background: rgba(240, 249, 255, 0.6);
+}
+
+.controlGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  align-items: center;
+}
+
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.controlGroup label {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.selectInput {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  outline: none;
+}
+
+.unsealBtn {
+  background: #0ea5e9;
+  color: white;
+  border: none;
+  padding: 11px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.unsealBtn:hover {
+  background: #0284c7;
+}
+
+.statusText {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ──────────────── شبكة الكفالات والوثائق ──────────────── */
+.guaranteeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.guaranteeItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.6);
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+}
+
+.guaranteeItem label {
+  font-size: 12.5px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.guaranteeItem span {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.gAmount {
+  color: #0ea5e9 !important;
+}
+
+.docsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.docRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.6);
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+}
+
+.docTypeZone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.docTypeBadge {
+  font-size: 12px;
+  font-weight: 600;
+  background: #334155;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.docName {
+  font-size: 14px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.downloadBtn {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid #0ea5e9;
+  color: #0ea5e9;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.downloadBtn:hover {
+  background: #0ea5e9;
+  color: white;
+}

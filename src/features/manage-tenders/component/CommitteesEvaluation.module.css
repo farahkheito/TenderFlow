@@ -1,0 +1,366 @@
+.wrapper {
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  padding: 24px 32px;
+  box-sizing: border-box;
+}
+
+.header {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  padding-bottom: 16px;
+}
+
+.titleArea h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+}
+
+.titleArea p {
+  font-size: 14px;
+  color: #475569;
+  margin: 0;
+}
+
+/* ──────────────── شبكة العرض والتقسيم ──────────────── */
+.mainGrid {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.cardZone h3, .detailZone h3 {
+  font-size: 16px;
+  color: #0f172a;
+  margin: 0 0 16px 0;
+  font-weight: 700;
+}
+
+.committeesList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* بطاقة اللجنة */
+.committeeCard {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.01);
+}
+
+.committeeCard:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(45, 212, 191, 0.4);
+}
+
+.selectedCard {
+  background: white !important;
+  border-color: #0f766e !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.cardHeader h4 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.activeBadge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #059669;
+  background: rgba(16, 185, 129, 0.15);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.tenderRef {
+  font-size: 13px;
+  color: #475569;
+  margin: 0 0 12px 0;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #64748b;
+  border-top: 1px solid rgba(15, 23, 42, 0.04);
+  padding-top: 8px;
+}
+
+/* ──────────────── لوحة تفاصيل اللجنة والجدول ──────────────── */
+.detailZone {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 14px;
+  min-height: 400px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.03);
+}
+
+.emptyState {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 350px;
+  color: #64748b;
+  font-size: 14.5px;
+  text-align: center;
+}
+
+.detailTitleBar {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+
+.detailTitleBar h3 {
+  font-size: 18px;
+  margin: 0 0 4px 0;
+}
+
+.detailTitleBar p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.membersSection h5, .bidsSection h5 {
+  font-size: 14px;
+  color: #334155;
+  margin: 0 0 10px 0;
+  font-weight: 700;
+}
+
+.membersSection {
+  margin-bottom: 24px;
+}
+
+.membersTags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.memberTag {
+  background: white;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #334155;
+}
+
+/* جدول التقييم */
+.evalTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  margin-top: 8px;
+}
+
+.evalTable th {
+  background: rgba(15, 23, 42, 0.02);
+  padding: 12px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #475569;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.evalTable td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.04);
+  font-size: 14px;
+}
+
+.scoreCell {
+  font-weight: 700;
+}
+
+.successScore { color: #0d9488; }
+.failScore { color: #dc2626; }
+.neutralScore { color: #64748b; font-weight: normal; font-size: 13px; }
+
+/* كبسولات الحالات */
+.evalStatusBadge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.badgePending { background: rgba(245, 158, 11, 0.1); color: #d97706; }
+.badgePassed { background: rgba(45, 212, 191, 0.12); color: #0d9488; }
+.badgeFailed { background: rgba(239, 68, 68, 0.08); color: #dc2626; }
+
+.actionBtn {
+  padding: 6px 12px;
+  background: white;
+  border: 1px solid rgba(45, 212, 191, 0.5);
+  color: #0f766e;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.actionBtn:hover {
+  background: #2dd4bf;
+  color: white;
+  border-color: #2dd4bf;
+}
+
+/* ──────────────── المودال المنبثق لرصد الدرجات ──────────────── */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.2);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 100px;
+  z-index: 999;
+}
+
+.modalContent {
+  background: white;
+  width: 500px;
+  max-width: 90%;
+  border-radius: 14px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  animation: modalScale 0.25s ease-out;
+}
+
+@keyframes modalScale {
+  from { transform: scale(0.96); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.modalHeader h4 {
+  margin: 0;
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #64748b;
+}
+
+.modalBody {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formGroup label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.scoreInput {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.notesTextarea {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 13.5px;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.hint {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.modalActions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.saveBtn {
+  padding: 10px 18px;
+  background: #0f766e;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveBtn:hover { background: #115e59; }
+
+.cancelBtn {
+  padding: 10px 18px;
+  background: #f1f5f9;
+  color: #475569;
+  border: none;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancelBtn:hover { background: #e2e8f0; }

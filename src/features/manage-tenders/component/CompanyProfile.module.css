@@ -1,0 +1,221 @@
+.profileContainer {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.03);
+  direction: rtl;
+  max-width: 850px;
+  margin: 20px auto;
+  box-sizing: border-box;
+}
+
+.profileHeader {
+  margin-bottom: 24px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+  padding-bottom: 16px;
+}
+
+.profileHeader h3 {
+  font-size: 18px;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+  font-weight: 700;
+}
+
+.profileHeader p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.profileForm {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* قسم اللوجو العلوي والهوية الفنية */
+.logoSection {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: rgba(15, 23, 42, 0.02);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.03);
+}
+
+.logoUploadWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.logoPreview {
+  width: 85px;
+  height: 85px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoPreview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.logoPlaceholder {
+  text-align: center;
+  color: #94a3b8;
+}
+
+.logoPlaceholder span {
+  font-size: 26px;
+}
+
+.logoPlaceholder p {
+  font-size: 11px;
+  margin: 4px 0 0 0;
+}
+
+.uploadBtn {
+  font-size: 11.5px;
+  color: #0f766e;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.companyMainInfo h2 {
+  font-size: 18px;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+  font-weight: 700;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 12.5px;
+  color: #0f766e;
+  background: rgba(45, 212, 191, 0.1);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+/* شبكة توزيع حقول الإدخال */
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formGroup label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.inputField {
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 13.5px;
+  outline: none;
+  background: white;
+  width: 100%;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.inputField:focus:not(:disabled) {
+  border-color: #2dd4bf;
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.1);
+}
+
+.inputField:disabled {
+  background: #f8fafc;
+  color: #64748b;
+  border-color: #e2e8f0;
+  cursor: not-allowed;
+}
+
+/* أزرار الإجراءات والتحكم */
+.actionRow {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+
+.editBtn {
+  background: #0f766e;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 22px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.editBtn:hover {
+  background: #115e59;
+}
+
+.saveBtn {
+  background: #2dd4bf;
+  color: #0f766e;
+  border: 1px solid #2dd4bf;
+  border-radius: 8px;
+  padding: 11px 22px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.saveBtn:hover {
+  background: #14b8a6;
+  color: white;
+}
+
+.cancelBtn {
+  padding: 11px 22px;
+  background: #f1f5f9;
+  color: #475569;
+  border: none;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancelBtn:hover {
+  background: #e2e8f0;
+}
+
+@media (max-width: 650px) {
+  .infoGrid {
+    grid-template-columns: 1fr;
+  }
+  .logoSection {
+    flex-direction: column;
+    text-align: center;
+  }
+}
