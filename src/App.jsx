@@ -1,4 +1,5 @@
 import React, { useState, Suspense, lazy } from 'react';
+import { ThemeProvider } from './context/ThemeContext';
 
 // 🚀 Lazy loading pages for optimal initial bundle size
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -67,80 +68,82 @@ export default function App() {
   };
 
   return (
-    <Suspense fallback={<PageLoader />}>
-      {isLoggedIn ? (
-        userRole === 'COMMITTEE' ? (
-          <CommitteeDashboard onLogout={confirmLogout} />
+    <ThemeProvider>
+      <Suspense fallback={<PageLoader />}>
+        {isLoggedIn ? (
+          userRole === 'COMMITTEE' ? (
+            <CommitteeDashboard onLogout={confirmLogout} />
+          ) : (
+            <TendersDashboard onLogout={handleLogoutRequest} />
+          )
         ) : (
-          <TendersDashboard onLogout={handleLogoutRequest} />
-        )
-      ) : (
-        <LoginPage onLoginSuccess={handleLoginSuccess} />
-      )}
+          <LoginPage onLoginSuccess={handleLoginSuccess} />
+        )}
 
-      {/* 🛑 Logout Confirmation Modal */}
-      {showLogoutConfirm && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.75)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 9999,
-          fontFamily: 'inherit'
-        }}>
+        {/* 🛑 Logout Confirmation Modal */}
+        {showLogoutConfirm && (
           <div style={{
-            backgroundColor: '#1E293B',
-            padding: '28px',
-            borderRadius: '16px',
-            maxWidth: '420px',
-            width: '90%',
-            color: '#FFF',
-            textAlign: 'center',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)',
-            border: '1px solid #334155'
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.75)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            fontFamily: 'inherit'
           }}>
-            <h3 style={{ marginTop: 0, fontSize: '1.25rem', fontWeight: 'bold' }}>Confirm Logout</h3>
-            <p style={{ color: '#94A3B8', fontSize: '0.95rem', margin: '16px 0 24px 0', lineHeight: '1.5' }}>
-              Are you sure you want to log out from the Publisher Dashboard?
-            </p>
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-              <button 
-                onClick={confirmLogout}
-                style={{
-                  backgroundColor: '#EF4444',
-                  color: '#FFF',
-                  border: 'none',
-                  padding: '10px 24px',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontWeight: 'bold',
-                  fontSize: '0.9rem'
-                }}>
-                Confirm Logout
-              </button>
-              <button 
-                onClick={cancelLogout}
-                style={{
-                  backgroundColor: '#334155',
-                  color: '#94A3B8',
-                  border: '1px solid #475569',
-                  padding: '10px 24px',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontWeight: 'bold',
-                  fontSize: '0.9rem'
-                }}>
-                Cancel & Go Back
-              </button>
+            <div style={{
+              backgroundColor: '#1E293B',
+              padding: '28px',
+              borderRadius: '16px',
+              maxWidth: '420px',
+              width: '90%',
+              color: '#FFF',
+              textAlign: 'center',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)',
+              border: '1px solid #334155'
+            }}>
+              <h3 style={{ marginTop: 0, fontSize: '1.25rem', fontWeight: 'bold' }}>Confirm Logout</h3>
+              <p style={{ color: '#94A3B8', fontSize: '0.95rem', margin: '16px 0 24px 0', lineHeight: '1.5' }}>
+                Are you sure you want to log out from the Publisher Dashboard?
+              </p>
+              <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+                <button
+                  onClick={confirmLogout}
+                  style={{
+                    backgroundColor: '#EF4444',
+                    color: '#FFF',
+                    border: 'none',
+                    padding: '10px 24px',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontWeight: 'bold',
+                    fontSize: '0.9rem'
+                  }}>
+                  Confirm Logout
+                </button>
+                <button
+                  onClick={cancelLogout}
+                  style={{
+                    backgroundColor: '#334155',
+                    color: '#94A3B8',
+                    border: '1px solid #475569',
+                    padding: '10px 24px',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontWeight: 'bold',
+                    fontSize: '0.9rem'
+                  }}>
+                  Cancel & Go Back
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </Suspense>
+        )}
+      </Suspense>
+    </ThemeProvider>
   );
 }

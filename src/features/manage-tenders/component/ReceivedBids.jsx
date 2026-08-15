@@ -33,7 +33,7 @@ export default function ReceivedBids() {
       tender: { tender_number: 'TND-2026-001', title: 'Central HVAC Supply & Installation' },
       amount: 450000,
       currency: 'SAR',
-      status: 'UNDER_REVIEW', 
+      status: 'UNDER_REVIEW',
       technicalStatus: 'PASSED',
       isFinancialUnsealed: false,
       documents: [
@@ -41,7 +41,7 @@ export default function ReceivedBids() {
         { type: 'Financial Proposal', name: 'Financial_Proposal_Advanced.pdf' },
         { type: 'Legal Documents', name: 'Legal_Documents.pdf' }
       ],
-      guarantee: { 
+      guarantee: {
         number: 'BG-2026-8891',
         amount: 22500,
         bank: 'Al Rajhi Bank',
@@ -99,8 +99,8 @@ export default function ReceivedBids() {
     setBids(prevBids => prevBids.map(b => {
       if (b.id === bidId) {
         const updatedStatus = newTechStatus === 'FAILED' ? 'REJECTED' : 'UNDER_REVIEW';
-        return { 
-          ...b, 
+        return {
+          ...b,
           technicalStatus: newTechStatus,
           status: updatedStatus,
           isFinancialUnsealed: newTechStatus === 'FAILED' ? false : b.isFinancialUnsealed
@@ -143,19 +143,19 @@ export default function ReceivedBids() {
     const pendingBids = bids.filter(b => b.technicalStatus === 'PENDING').length;
     const unsealedAmounts = bids.filter(b => b.isFinancialUnsealed).map(b => b.amount);
     const maxAmount = unsealedAmounts.length > 0 ? Math.max(...unsealedAmounts) : 0;
-    
+
     return { totalBids, pendingBids, maxAmount };
   }, [bids]);
 
   const filteredBids = useMemo(() => {
     return bids.filter(bid => {
-      const matchesSearch = 
+      const matchesSearch =
         bid.organization.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         bid.tender.tender_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
         bid.tender.title.toLowerCase().includes(searchTerm.toLowerCase());
-        
+
       const matchesFilter = activeFilter === 'ALL' || bid.status === activeFilter;
-      
+
       return matchesSearch && matchesFilter;
     });
   }, [bids, searchTerm, activeFilter]);
@@ -166,7 +166,7 @@ export default function ReceivedBids() {
 
   if (selectedBid) {
     return (
-      <TenderDetailsPage 
+      <TenderDetailsPage
         bid={selectedBid}
         onBack={handleBackFromDetails}
         onUpdateTechnicalStatus={handleUpdateTechnicalStatus}
@@ -203,9 +203,9 @@ export default function ReceivedBids() {
 
       <div className={styles.filterBar}>
         <div className={styles.searchWrapper}>
-          <input 
-            type="text" 
-            placeholder="Search by organization name or tender number..." 
+          <input
+            type="text"
+            placeholder="Search by organization name or tender number..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className={styles.searchInput}
@@ -258,16 +258,16 @@ export default function ReceivedBids() {
                   </td>
                   <td>
                     {!bid.isFinancialUnsealed ? (
-                      <span style={{ 
+                      <span style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '4px',
                         padding: '4px 8px',
                         backgroundColor: '#f1f5f9',
                         borderRadius: '6px',
-                        color: '#64748b', 
-                        fontSize: '12px', 
-                        fontWeight: '600' 
+                        color: '#64748b',
+                        fontSize: '12px',
+                        fontWeight: '600'
                       }}>
                         🔒 Financial Envelope Sealed
                       </span>

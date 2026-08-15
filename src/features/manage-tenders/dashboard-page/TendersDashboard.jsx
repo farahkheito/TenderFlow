@@ -9,6 +9,7 @@ const CreateTender = lazy(() => import('../component/CreateTender'));
 const ReceivedBids = lazy(() => import('../component/ReceivedBids'));
 const CommitteesEvaluation = lazy(() => import('../component/CommitteesEvaluation'));
 const CompanyProfile = lazy(() => import('../component/CompanyProfile'));
+const SettingsPage = lazy(() => import('../component/SettingsPage'));
 
 // Pure helper functions outside component body to avoid re-creation on every render
 const getStatusText = (status) => {
@@ -61,7 +62,7 @@ export default function TendersDashboard({ onLogout }) {
   // 1. Fetch initial tenders and organization details
   useEffect(() => {
     let isMounted = true;
-    
+
     tendersService.getAllTenders()
       .then((data) => {
         if (isMounted) {
@@ -109,8 +110,8 @@ export default function TendersDashboard({ onLogout }) {
   const filteredTenders = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
     if (!term) return tenders;
-    return tenders.filter(t => 
-      t.title.toLowerCase().includes(term) || 
+    return tenders.filter(t =>
+      t.title.toLowerCase().includes(term) ||
       t.tender_number.toLowerCase().includes(term) ||
       t.description.toLowerCase().includes(term)
     );
@@ -146,16 +147,16 @@ export default function TendersDashboard({ onLogout }) {
       <div className={`${styles['glow-orb']} ${styles['orb-cyan']}`}></div>
       <div className={`${styles['glow-orb']} ${styles['orb-purple']}`}></div>
 
-      <Sidebar 
-        onLogout={onLogout} 
-        isOpen={mobileSidebarOpen} 
-        onClose={closeMobileSidebar} 
+      <Sidebar
+        onLogout={onLogout}
+        isOpen={mobileSidebarOpen}
+        onClose={closeMobileSidebar}
       />
 
       <div className={styles['main-layout']}>
-        <TopHeader 
-          onNavigate={handleNavigate} 
-          currentView={currentView === '#company-profile' ? 'COMPANY_PROFILE' : currentView} 
+        <TopHeader
+          onNavigate={handleNavigate}
+          currentView={currentView === '#company-profile' ? 'COMPANY_PROFILE' : currentView}
           onLogout={onLogout}
           onToggleMobileSidebar={toggleMobileSidebar}
         />
@@ -163,17 +164,19 @@ export default function TendersDashboard({ onLogout }) {
         <main className={styles['content-scrollable']}>
           <Suspense fallback={<TabLoader />}>
             {currentView === '#new-tender' ? (
-              <CreateTender 
-                onAddTender={handleAddTender} 
-                existingCount={tenders.length} 
-                onCancel={handleCancelCreate} 
+              <CreateTender
+                onAddTender={handleAddTender}
+                existingCount={tenders.length}
+                onCancel={handleCancelCreate}
               />
             ) : currentView === '#received-bids' ? (
               <ReceivedBids />
             ) : currentView === '#committees' ? (
-              <CommitteesEvaluation />             
-            ) : currentView === '#company-profile' ? ( 
-              <CompanyProfile initialData={orgDetails} onSave={handleSaveProfile} /> 
+              <CommitteesEvaluation />
+            ) : currentView === '#company-profile' ? (
+              <CompanyProfile initialData={orgDetails} onSave={handleSaveProfile} />
+            ) : currentView === '#settings' ? (
+              <SettingsPage />
             ) : (
               <>
                 <section className={styles['stats-grid']}>
