@@ -246,3 +246,37 @@
   box-shadow: 0 6px 18px rgba(45, 212, 191, 0.3);
   background: linear-gradient(135deg, #14b8a6 0%, #0284c7 100%);
 }
+
+@media (max-width: 600px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .headerTitle h2 {
+    font-size: 18px;
+  }
+
+  .formContainer {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .actionsContainer {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+
+  .draftBtn, .publishBtn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+

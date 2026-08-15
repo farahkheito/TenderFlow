@@ -299,3 +299,38 @@
   border-radius: 8px;
   border: 1px dashed #e2e8f0;
 }
+
+@media (max-width: 768px) {
+  .formContainer {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .formGroup {
+    max-width: 100%;
+  }
+
+  .searchBoxWrapper {
+    width: 100%;
+  }
+
+  .empRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .roleSelect {
+    width: 100%;
+  }
+
+  .formActions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .submitBtn, .cancelBtn {
+    width: 100%;
+    text-align: center;
+  }
+}

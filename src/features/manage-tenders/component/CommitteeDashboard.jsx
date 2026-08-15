@@ -205,45 +205,48 @@ export default function CommitteeDashboard({ onLogout }) {
       <header style={{
         backgroundColor: '#1E293B',
         borderBottom: '1px solid #334155',
-        padding: '16px 32px',
+        padding: '16px 20px',
         display: 'flex',
+        flexWrap: 'wrap',
         justifyContent: 'space-between',
         alignItems: 'center',
+        gap: '14px',
         boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{
-            width: '42px',
-            height: '42px',
+            width: '40px',
+            height: '40px',
             borderRadius: '10px',
             backgroundColor: '#0EA5E9',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: '1.4rem',
+            fontSize: '1.3rem',
             fontWeight: 'bold',
-            color: '#FFF'
+            color: '#FFF',
+            flexShrink: 0
           }}>
             🏛️
           </div>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.25rem', color: '#F8FAFC', fontWeight: 'bold' }}>
+            <h2 style={{ margin: 0, fontSize: '1.1rem', color: '#F8FAFC', fontWeight: 'bold' }}>
               منظومة تقييم اللجان المستقلة (Committee Portal)
             </h2>
-            <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>
+            <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
               المقيم: committee@company.com • صفة العضوية: رئيس / عضو لجنة الفرز
             </span>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <span style={{
             backgroundColor: 'rgba(14, 165, 233, 0.15)',
             color: '#38BDF8',
             border: '1px solid #0EA5E9',
-            padding: '6px 14px',
+            padding: '6px 12px',
             borderRadius: '20px',
-            fontSize: '0.8rem',
+            fontSize: '0.75rem',
             fontWeight: 'bold'
           }}>
             🛡️ بيئة تقييم فني مشفرة ومستقلة
@@ -255,7 +258,7 @@ export default function CommitteeDashboard({ onLogout }) {
               backgroundColor: '#DC2626',
               color: '#FFF',
               border: 'none',
-              padding: '8px 18px',
+              padding: '8px 16px',
               borderRadius: '8px',
               cursor: 'pointer',
               fontWeight: 'bold',
@@ -271,37 +274,39 @@ export default function CommitteeDashboard({ onLogout }) {
       </header>
 
       {/* Main Container */}
-      <main style={{ maxWidth: '1280px', margin: '32px auto', padding: '0 24px' }}>
+      <main style={{ maxWidth: '1280px', margin: '20px auto', padding: '0 16px' }}>
 
         {/* Top Info Banner */}
         <div style={{
           backgroundColor: '#1E293B',
           borderRadius: '16px',
           border: '1px solid #334155',
-          padding: '24px',
-          marginBottom: '28px',
+          padding: '18px 20px',
+          marginBottom: '20px',
           display: 'flex',
+          flexWrap: 'wrap',
           justifyContent: 'space-between',
-          alignItems: 'center'
+          alignItems: 'center',
+          gap: '14px'
         }}>
           <div>
-            <h3 style={{ margin: '0 0 6px 0', fontSize: '1.1rem', color: '#38BDF8' }}>
+            <h3 style={{ margin: '0 0 6px 0', fontSize: '1.05rem', color: '#38BDF8' }}>
               📋 المناقصات قيد الفرز والتقييم (EVALUATING)
             </h3>
-            <p style={{ margin: 0, fontSize: '0.9rem', color: '#94A3B8' }}>
+            <p style={{ margin: 0, fontSize: '0.85rem', color: '#94A3B8' }}>
               يرجى تقييم العروض الفنية بدقة. يظل العرض المالي مشفراً ومحجوباً تلقائياً حتى مرحلة اعتماد القرار والفك الآلي للمظاريف.
             </p>
           </div>
-          <div style={{ textAlign: 'left' }}>
-            <span style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#10B981' }}>
+          <div style={{ textAlign: 'right' }}>
+            <span style={{ fontSize: '1.6rem', fontWeight: 'bold', color: '#10B981' }}>
               {activeEvaluatingCount}
             </span>
-            <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>مناقصات نشطة للمراجعة</div>
+            <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>مناقصات نشطة للمراجعة</div>
           </div>
         </div>
 
         {/* Tenders Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: selectedTender ? '1fr 1.3fr' : '1fr', gap: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
 
           {/* List of EVALUATING Tenders */}
           <div>

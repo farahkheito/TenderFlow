@@ -410,3 +410,45 @@
     transform: translateY(0);
   }
 }
+
+/* ──────────────── Mobile Media Query for Login Card ──────────────── */
+@media (max-width: 480px) {
+  .scene {
+    width: 92vw;
+  }
+
+  .card {
+    padding: 30px 20px 24px;
+    height: auto;
+    max-height: 88vh;
+    border-radius: 18px;
+  }
+
+  .logo {
+    margin-bottom: 20px;
+  }
+
+  .logo-mark {
+    width: 44px;
+    height: 44px;
+  }
+
+  .logo h1 {
+    font-size: 22px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .field input {
+    font-size: 13.5px;
+    padding: 11px 38px 11px 38px;
+  }
+
+  .btn-primary {
+    padding: 12px;
+    font-size: 13.5px;
+  }
+}

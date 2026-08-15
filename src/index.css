@@ -10,11 +10,11 @@
 }
 
 body, html, #root {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  max-width: 100vw;
   min-height: 100vh;
   background-color: #0F172A;
- font-family: 'Cairo', sans-serif !important;
-  overflow: hidden;
+  font-family: 'Cairo', sans-serif !important;
+  overflow-x: hidden;
 }
 

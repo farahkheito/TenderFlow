@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { tendersService } from '../services/tenders.service';
 import styles from '../dashboard-page/Dashboard.module.css';
 
-export default function TopHeader({ onNavigate, currentView, onLogout }) {
+export default function TopHeader({ onNavigate, currentView, onLogout, onToggleMobileSidebar }) {
   const [orgDetails, setOrgDetails] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -30,24 +30,38 @@ export default function TopHeader({ onNavigate, currentView, onLogout }) {
 
   return (
     <header className={styles.header}>
-      <div className={styles['header-welcome']}>
-        {loading ? (
-          <div className={styles['shimmer-text']} style={{ width: '200px', height: '24px' }}></div>
-        ) : orgDetails ? (
-          <>
-            <h1>Welcome, {orgDetails.org_name}</h1>
-            <div className={styles['org-meta']}>
-              <span className={styles['meta-badge']}>
-                <strong>Tax ID:</strong> {orgDetails.tax_number}
-              </span>
-              <span className={styles['meta-badge']}>
-                <strong>Email:</strong> {orgDetails.email}
-              </span>
-            </div>
-          </>
-        ) : (
-          <h1>Welcome to Publisher Portal</h1>
-        )}
+      <div className={styles['header-left-zone']}>
+        {/* Mobile Hamburger Menu Toggle Button */}
+        <button 
+          className={styles['mobile-menu-btn']} 
+          onClick={onToggleMobileSidebar}
+          aria-label="Toggle Navigation Menu"
+          title="Open Menu"
+        >
+          <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <div className={styles['header-welcome']}>
+          {loading ? (
+            <div className={styles['shimmer-text']} style={{ width: '200px', height: '24px' }}></div>
+          ) : orgDetails ? (
+            <>
+              <h1>Welcome, {orgDetails.org_name}</h1>
+              <div className={styles['org-meta']}>
+                <span className={styles['meta-badge']}>
+                  <strong>Tax ID:</strong> {orgDetails.tax_number}
+                </span>
+                <span className={styles['meta-badge']}>
+                  <strong>Email:</strong> {orgDetails.email}
+                </span>
+              </div>
+            </>
+          ) : (
+            <h1>Welcome to Publisher Portal</h1>
+          )}
+        </div>
       </div>
 
       <div className={styles['header-actions']}>

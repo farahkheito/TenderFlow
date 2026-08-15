@@ -364,3 +364,45 @@
 }
 
 .cancelBtn:hover { background: #e2e8f0; }
+
+/* ──────────────── استعلامات الوسائط للأجهزة المحمولة ──────────────── */
+@media (max-width: 900px) {
+  .mainGrid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .wrapper {
+    padding: 16px 12px;
+    gap: 16px;
+  }
+
+  .titleArea h2 {
+    font-size: 18px;
+  }
+
+  .detailZone {
+    padding: 16px;
+  }
+
+  .detailTitleBar h3 {
+    font-size: 16px;
+  }
+
+  .evalTableContainer {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .evalTable th, .evalTable td {
+    padding: 10px 8px;
+    font-size: 12.5px;
+  }
+
+  .modalContent {
+    width: 95%;
+    max-height: 90vh;
+  }
+}

@@ -48,6 +48,15 @@ export default function TendersDashboard({ onLogout }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentView, setCurrentView] = useState(window.location.hash || '#dashboard');
   const [orgDetails, setOrgDetails] = useState(null);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const toggleMobileSidebar = useCallback(() => {
+    setMobileSidebarOpen(prev => !prev);
+  }, []);
+
+  const closeMobileSidebar = useCallback(() => {
+    setMobileSidebarOpen(false);
+  }, []);
 
   // 1. Fetch initial tenders and organization details
   useEffect(() => {
@@ -137,13 +146,18 @@ export default function TendersDashboard({ onLogout }) {
       <div className={`${styles['glow-orb']} ${styles['orb-cyan']}`}></div>
       <div className={`${styles['glow-orb']} ${styles['orb-purple']}`}></div>
 
-      <Sidebar onLogout={onLogout} />
+      <Sidebar 
+        onLogout={onLogout} 
+        isOpen={mobileSidebarOpen} 
+        onClose={closeMobileSidebar} 
+      />
 
       <div className={styles['main-layout']}>
         <TopHeader 
           onNavigate={handleNavigate} 
           currentView={currentView === '#company-profile' ? 'COMPANY_PROFILE' : currentView} 
           onLogout={onLogout}
+          onToggleMobileSidebar={toggleMobileSidebar}
         />
 
         <main className={styles['content-scrollable']}>

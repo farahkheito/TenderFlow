@@ -144,85 +144,87 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
           <h4 style={{ margin: '0 0 12px 0', fontSize: '0.95rem', color: '#CBD5E1' }}>
             📊 جدول درجات التقييم الفني الموحد والعروض المالية:
           </h4>
-          <table style={{
-            width: '100%',
-            borderCollapse: 'collapse',
-            marginBottom: '20px',
-            backgroundColor: '#0F172A',
-            borderRadius: '8px',
-            overflow: 'hidden',
-            fontSize: '0.85rem'
-          }}>
-            <thead>
-              <tr style={{ backgroundColor: '#1E293B', color: '#94A3B8', textAlign: 'right' }}>
-                <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>المقاول</th>
-                <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>متوسط الفني (avg_score)</th>
-                <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>النتيجة الفنية</th>
-                <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>العرض المالي (FINANCIAL_ENVELOPE)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {evaluatedBids.map((bid) => {
-                const isQualified = bid.final_qualification === 'PASSED';
-                return (
-                  <tr key={bid.id} style={{ borderBottom: '1px solid #1E293B' }}>
-                    <td style={{ padding: '12px', fontWeight: 'bold', color: '#FFF' }}>
-                      {bid.organization_name}
-                    </td>
-                    <td style={{ padding: '12px' }}>
-                      <span style={{
-                        backgroundColor: '#1E293B',
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        fontWeight: 'bold',
-                        color: bid.avg_score >= 70 ? '#34D399' : '#F87171'
-                      }}>
-                        {bid.avg_score} / 100
-                      </span>
-                    </td>
-                    <td style={{ padding: '12px' }}>
-                      <span style={{
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        fontSize: '0.75rem',
-                        fontWeight: 'bold',
-                        backgroundColor: isQualified ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-                        color: isQualified ? '#34D399' : '#F87171'
-                      }}>
-                        {isQualified ? 'مؤهل (PASSED)' : 'مستبعد (REJECTED)'}
-                      </span>
-                    </td>
-                    <td style={{ padding: '12px' }}>
-                      {isUnsealed && isQualified ? (
+          <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', marginBottom: '20px' }}>
+            <table style={{
+              width: '100%',
+              minWidth: '600px',
+              borderCollapse: 'collapse',
+              backgroundColor: '#0F172A',
+              borderRadius: '8px',
+              overflow: 'hidden',
+              fontSize: '0.85rem'
+            }}>
+              <thead>
+                <tr style={{ backgroundColor: '#1E293B', color: '#94A3B8', textAlign: 'right' }}>
+                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>المقاول</th>
+                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>متوسط الفني (avg_score)</th>
+                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>النتيجة الفنية</th>
+                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>العرض المالي (FINANCIAL_ENVELOPE)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {evaluatedBids.map((bid) => {
+                  const isQualified = bid.final_qualification === 'PASSED';
+                  return (
+                    <tr key={bid.id} style={{ borderBottom: '1px solid #1E293B' }}>
+                      <td style={{ padding: '12px', fontWeight: 'bold', color: '#FFF' }}>
+                        {bid.organization_name}
+                      </td>
+                      <td style={{ padding: '12px' }}>
                         <span style={{
-                          color: '#34D399',
-                          fontWeight: 'bold',
-                          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                          backgroundColor: '#1E293B',
                           padding: '4px 10px',
                           borderRadius: '6px',
-                          border: '1px solid #10B981'
-                        }}>
-                          {bid.financial_amount ? bid.financial_amount.toLocaleString() : '1,250,000'} SAR
-                        </span>
-                      ) : (
-                        <span style={{
-                          color: '#F87171',
                           fontWeight: 'bold',
-                          backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                          color: bid.avg_score >= 70 ? '#34D399' : '#F87171'
+                        }}>
+                          {bid.avg_score} / 100
+                        </span>
+                      </td>
+                      <td style={{ padding: '12px' }}>
+                        <span style={{
                           padding: '4px 10px',
                           borderRadius: '6px',
-                          border: '1px dashed #EF4444',
-                          letterSpacing: '2px'
+                          fontSize: '0.75rem',
+                          fontWeight: 'bold',
+                          backgroundColor: isQualified ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
+                          color: isQualified ? '#34D399' : '#F87171'
                         }}>
-                          *** SAR {isQualified && !isUnsealed ? '(انقر فك المظاريف)' : '(محجوب - مستبعد)'}
+                          {isQualified ? 'مؤهل (PASSED)' : 'مستبعد (REJECTED)'}
                         </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td style={{ padding: '12px' }}>
+                        {isUnsealed && isQualified ? (
+                          <span style={{
+                            color: '#34D399',
+                            fontWeight: 'bold',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            padding: '4px 10px',
+                            borderRadius: '6px',
+                            border: '1px solid #10B981'
+                          }}>
+                            {bid.financial_amount ? bid.financial_amount.toLocaleString() : '1,250,000'} SAR
+                          </span>
+                        ) : (
+                          <span style={{
+                            color: '#F87171',
+                            fontWeight: 'bold',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            padding: '4px 10px',
+                            borderRadius: '6px',
+                            border: '1px dashed #EF4444',
+                            letterSpacing: '2px'
+                          }}>
+                            *** SAR {isQualified && !isUnsealed ? '(انقر فك المظاريف)' : '(محجوب - مستبعد)'}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
           {/* Chair Approval Notes */}
           <div style={{ marginBottom: '20px' }}>

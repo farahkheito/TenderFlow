@@ -211,11 +211,29 @@
 }
 
 @media (max-width: 650px) {
+  .profileContainer {
+    padding: 16px;
+    margin: 10px auto;
+    border-radius: 12px;
+  }
+  .profileHeader h3 {
+    font-size: 16px;
+  }
   .infoGrid {
     grid-template-columns: 1fr;
+    gap: 14px;
   }
   .logoSection {
     flex-direction: column;
+    text-align: center;
+    padding: 14px;
+  }
+  .actionRow {
+    flex-direction: column;
+    width: 100%;
+  }
+  .editBtn, .saveBtn, .cancelBtn {
+    width: 100%;
     text-align: center;
   }
 }
