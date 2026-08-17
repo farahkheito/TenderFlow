@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function CommitteeDecisionModal({ tender, bids, onApproveDecision, onCancel }) {
+  const { t } = useTranslation();
   const [chairNotes, setChairNotes] = useState('');
   const [isUnsealed, setIsUnsealed] = useState(false);
 
@@ -45,7 +47,6 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
       alignItems: 'center',
       justifyContent: 'center',
       zIndex: 9999,
-      direction: 'rtl',
       fontFamily: 'inherit',
       padding: '20px'
     }}>
@@ -73,10 +74,10 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
         }}>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#10B981', fontWeight: 'bold' }}>
-              🏛️ تقرير قرار رئيس اللجنة والفك الآلي للعروض (COMMITTEE_EVALUATION)
+              {t('committee_decision_modal.header_title')}
             </h3>
             <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: '#94A3B8' }}>
-              المناقصة: <strong>{tender?.tender_number} - {tender?.title}</strong>
+              {t('committee_decision_modal.tender_label')} <strong>{tender?.tender_number} - {tender?.title}</strong>
             </p>
           </div>
           <button 
@@ -116,10 +117,12 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
                 alignItems: 'center',
                 gap: '8px'
               }}>
-                {isUnsealed ? '🔓 تم فك وتفضيل المظاريف المالية للعروض المؤهلة فقط' : '🔒 المظاريف المالية مغلقة بانتظار اعتماد رئيس اللجنة'}
+                {isUnsealed 
+                  ? t('committee_decision_modal.unsealed_status') 
+                  : t('committee_decision_modal.sealed_status')}
               </div>
               <div style={{ fontSize: '0.8rem', color: '#94A3B8', marginTop: '4px' }}>
-                * النظام يحجب المظروف المالي تلقائياً للعروض المستبعدة فنيًا (REJECTED) ويكشفه فقط للعروض المؤهلة (PASSED).
+                {t('committee_decision_modal.unseal_hint')}
               </div>
             </div>
             <button
@@ -136,13 +139,15 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
                 fontSize: '0.85rem'
               }}
             >
-              {isUnsealed ? 'إعادة الإغلاق' : '🔓 فك العروض المالية الآلي'}
+              {isUnsealed 
+                ? t('committee_decision_modal.btn_reseal') 
+                : t('committee_decision_modal.btn_unseal')}
             </button>
           </div>
 
           {/* Consolidated Bids Table */}
           <h4 style={{ margin: '0 0 12px 0', fontSize: '0.95rem', color: '#CBD5E1' }}>
-            📊 جدول درجات التقييم الفني الموحد والعروض المالية:
+            {t('committee_decision_modal.table_title')}
           </h4>
           <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', marginBottom: '20px' }}>
             <table style={{
@@ -155,11 +160,19 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
               fontSize: '0.85rem'
             }}>
               <thead>
-                <tr style={{ backgroundColor: '#1E293B', color: '#94A3B8', textAlign: 'right' }}>
-                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>المقاول</th>
-                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>متوسط الفني (avg_score)</th>
-                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>النتيجة الفنية</th>
-                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>العرض المالي (FINANCIAL_ENVELOPE)</th>
+                <tr style={{ backgroundColor: '#1E293B', color: '#94A3B8' }}>
+                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>
+                    {t('committee_decision_modal.col_contractor')}
+                  </th>
+                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>
+                    {t('committee_decision_modal.col_avg_tech_score')}
+                  </th>
+                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>
+                    {t('committee_decision_modal.col_tech_result')}
+                  </th>
+                  <th style={{ padding: '12px', borderBottom: '1px solid #334155' }}>
+                    {t('committee_decision_modal.col_financial_envelope')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -190,7 +203,9 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
                           backgroundColor: isQualified ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
                           color: isQualified ? '#34D399' : '#F87171'
                         }}>
-                          {isQualified ? 'مؤهل (PASSED)' : 'مستبعد (REJECTED)'}
+                          {isQualified 
+                            ? t('committee_decision_modal.qualified') 
+                            : t('committee_decision_modal.disqualified')}
                         </span>
                       </td>
                       <td style={{ padding: '12px' }}>
@@ -215,7 +230,9 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
                             border: '1px dashed #EF4444',
                             letterSpacing: '2px'
                           }}>
-                            *** SAR {isQualified && !isUnsealed ? '(انقر فك المظاريف)' : '(محجوب - مستبعد)'}
+                            *** SAR {isQualified && !isUnsealed 
+                              ? t('committee_decision_modal.unseal_action_prompt') 
+                              : t('committee_decision_modal.hidden_disqualified_prompt')}
                           </span>
                         )}
                       </td>
@@ -229,13 +246,13 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
           {/* Chair Approval Notes */}
           <div style={{ marginBottom: '20px' }}>
             <label style={{ display: 'block', fontSize: '0.85rem', color: '#CBD5E1', marginBottom: '6px', fontWeight: 'bold' }}>
-              ملاحظات وتوصية رئيس اللجنة (COMMITTEE_EVALUATION) *
+              {t('committee_decision_modal.lbl_chair_notes')}
             </label>
             <textarea
               rows="3"
               value={chairNotes}
               onChange={(e) => setChairNotes(e.target.value)}
-              placeholder="سجل القرار النهائي الموحد للجنة وتوصية الترسية..."
+              placeholder={t('committee_decision_modal.ph_chair_notes')}
               style={{
                 width: '100%',
                 padding: '10px 14px',
@@ -272,7 +289,7 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
               fontWeight: 'bold'
             }}
           >
-            إلغاء
+            {t('committee_decision_modal.btn_cancel')}
           </button>
           <button
             type="button"
@@ -288,7 +305,7 @@ export default function CommitteeDecisionModal({ tender, bids, onApproveDecision
               boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)'
             }}
           >
-            اعتماد قرار اللجنة وتوثيقه ✍️
+            {t('committee_decision_modal.btn_approve_submit')}
           </button>
         </div>
       </div>

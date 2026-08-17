@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import { tendersService } from '../services/tenders.service';
 import Sidebar from '../component/Sidebar';
 import TopHeader from '../component/TopHeader';
@@ -10,17 +11,6 @@ const ReceivedBids = lazy(() => import('../component/ReceivedBids'));
 const CommitteesEvaluation = lazy(() => import('../component/CommitteesEvaluation'));
 const CompanyProfile = lazy(() => import('../component/CompanyProfile'));
 const SettingsPage = lazy(() => import('../component/SettingsPage'));
-
-// Pure helper functions outside component body to avoid re-creation on every render
-const getStatusText = (status) => {
-  switch (status) {
-    case 'DRAFT': return 'Draft';
-    case 'PUBLISHED': return 'Published';
-    case 'EVALUATING': return 'Evaluating';
-    case 'AWARDED': return 'Awarded';
-    default: return status;
-  }
-};
 
 const getBadgeClass = (status) => {
   switch (status) {
@@ -36,20 +26,24 @@ const formatValue = (value) => {
   return new Intl.NumberFormat('en-US').format(value || 0);
 };
 
-const TabLoader = () => (
-  <div className={styles['loader-container']}>
-    <div className={styles.spinner}></div>
-    <p>Loading Section...</p>
-  </div>
-);
-
 export default function TendersDashboard({ onLogout }) {
+  const { t } = useTranslation();
   const [tenders, setTenders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentView, setCurrentView] = useState(window.location.hash || '#dashboard');
   const [orgDetails, setOrgDetails] = useState(null);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const getStatusText = useCallback((status) => {
+    switch (status) {
+      case 'DRAFT': return t('dashboard.status.draft');
+      case 'PUBLISHED': return t('dashboard.status.published');
+      case 'EVALUATING': return t('dashboard.status.evaluating');
+      case 'AWARDED': return t('dashboard.status.awarded');
+      default: return status;
+    }
+  }, [t]);
 
   const toggleMobileSidebar = useCallback(() => {
     setMobileSidebarOpen(prev => !prev);
@@ -142,6 +136,13 @@ export default function TendersDashboard({ onLogout }) {
     window.location.hash = '#dashboard';
   }, []);
 
+  const TabLoader = () => (
+    <div className={styles['loader-container']}>
+      <div className={styles.spinner}></div>
+      <p>{t('dashboard.loading_section')}</p>
+    </div>
+  );
+
   return (
     <div className={styles.container}>
       <div className={`${styles['glow-orb']} ${styles['orb-cyan']}`}></div>
@@ -182,7 +183,7 @@ export default function TendersDashboard({ onLogout }) {
                 <section className={styles['stats-grid']}>
                   <div className={`${styles['stat-card']} ${styles['stat-draft']}`}>
                     <div className={styles['stat-content']}>
-                      <span className={styles['stat-label']}>Draft Tenders</span>
+                      <span className={styles['stat-label']}>{t('dashboard.draft_tenders')}</span>
                       <span className={styles['stat-value']}>{stats.draft}</span>
                     </div>
                     <div className={styles['stat-icon-wrapper']}>
@@ -194,7 +195,7 @@ export default function TendersDashboard({ onLogout }) {
 
                   <div className={`${styles['stat-card']} ${styles['stat-published']}`}>
                     <div className={styles['stat-content']}>
-                      <span className={styles['stat-label']}>Published Tenders</span>
+                      <span className={styles['stat-label']}>{t('dashboard.published_tenders')}</span>
                       <span className={styles['stat-value']}>{stats.published}</span>
                     </div>
                     <div className={styles['stat-icon-wrapper']}>
@@ -207,7 +208,7 @@ export default function TendersDashboard({ onLogout }) {
 
                   <div className={`${styles['stat-card']} ${styles['stat-evaluating']}`}>
                     <div className={styles['stat-content']}>
-                      <span className={styles['stat-label']}>Under Evaluation</span>
+                      <span className={styles['stat-label']}>{t('dashboard.under_evaluation')}</span>
                       <span className={styles['stat-value']}>{stats.evaluating}</span>
                     </div>
                     <div className={styles['stat-icon-wrapper']}>
@@ -219,7 +220,7 @@ export default function TendersDashboard({ onLogout }) {
 
                   <div className={`${styles['stat-card']} ${styles['stat-awarded']}`}>
                     <div className={styles['stat-content']}>
-                      <span className={styles['stat-label']}>Awarded Tenders</span>
+                      <span className={styles['stat-label']}>{t('dashboard.awarded_tenders')}</span>
                       <span className={styles['stat-value']}>{stats.awarded}</span>
                     </div>
                     <div className={styles['stat-icon-wrapper']}>
@@ -232,7 +233,7 @@ export default function TendersDashboard({ onLogout }) {
 
                 <section className={styles['table-section']}>
                   <div className={styles['table-header-row']}>
-                    <h3>Central Tenders Tracking</h3>
+                    <h3>{t('dashboard.table_title')}</h3>
                     <div className={styles['search-wrapper']}>
                       <span className={styles['search-icon']}>
                         <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -241,7 +242,7 @@ export default function TendersDashboard({ onLogout }) {
                       </span>
                       <input
                         type="text"
-                        placeholder="Search by tender number, title..."
+                        placeholder={t('dashboard.search_placeholder')}
                         className={styles['search-input']}
                         value={searchTerm}
                         onChange={handleSearchChange}
@@ -252,23 +253,23 @@ export default function TendersDashboard({ onLogout }) {
                   {loading ? (
                     <div className={styles['loader-container']}>
                       <div className={styles.spinner}></div>
-                      <p>Loading Tenders...</p>
+                      <p>{t('dashboard.loading_tenders')}</p>
                     </div>
                   ) : filteredTenders.length === 0 ? (
                     <div className={styles['no-data']}>
-                      <p>No tenders matching the search criteria.</p>
+                      <p>{t('dashboard.no_tenders')}</p>
                     </div>
                   ) : (
                     <div className={styles['table-container']}>
                       <table className={styles['tenders-table']}>
                         <thead>
                           <tr>
-                            <th>Tender Number</th>
-                            <th>Title</th>
-                            <th>Description</th>
-                            <th>Estimated Value</th>
-                            <th>Duration</th>
-                            <th>Status</th>
+                            <th>{t('dashboard.col_number')}</th>
+                            <th>{t('dashboard.col_title')}</th>
+                            <th>{t('dashboard.col_description')}</th>
+                            <th>{t('dashboard.col_value')}</th>
+                            <th>{t('dashboard.col_duration')}</th>
+                            <th>{t('dashboard.col_status')}</th>
                           </tr>
                         </thead>
                         <tbody>

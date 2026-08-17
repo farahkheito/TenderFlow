@@ -1,7 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import styles from './CreateCommittee.module.css';
 
-export default function CreateCommittee({ onCancel, onSave, availableTenders, availableEmployees }) {
+export default function CreateCommittee({ onCancel, onSave, availableTenders = [], availableEmployees = [] }) {
+  const { t } = useTranslation();
+  
   const [newCommName, setNewCommName] = useState('');
   const [selectedTender, setSelectedTender] = useState(''); 
   const [tenderTitleToShow, setTenderTitleToShow] = useState(''); 
@@ -48,12 +51,12 @@ export default function CreateCommittee({ onCancel, onSave, availableTenders, av
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!newCommName || !selectedTender) {
-      alert('Please fill in all basic committee fields and select a tender');
+      alert(t('create_committee.alerts.fill_basic'));
       return;
     }
 
     if (chosenMembers.length < 3) {
-      alert('⚠️ Cannot form committee! At least 3 members must be assigned to ensure legality.');
+      alert(t('create_committee.alerts.min_members'));
       return;
     }
 
@@ -62,7 +65,7 @@ export default function CreateCommittee({ onCancel, onSave, availableTenders, av
       tender_number: selectedTender,
       members: chosenMembers.map(cm => {
         const emp = availableEmployees.find(e => e.id === cm.employeeId);
-        return { id: cm.employeeId, name: emp.name, role: cm.role };
+        return { id: cm.employeeId, name: emp ? emp.name : '', role: cm.role };
       })
     };
 
@@ -74,21 +77,21 @@ export default function CreateCommittee({ onCancel, onSave, availableTenders, av
       <form onSubmit={handleSubmit} className={styles.creationForm}>
         
         <div className={styles.formSection}>
-          <h4>📋 Basic Info for New Committee</h4>
+          <h4>{t('create_committee.sec_basic_title')}</h4>
           
           <div className={styles.formGroup}>
-            <label>Official Committee Name:</label>
+            <label>{t('create_committee.lbl_comm_name')}</label>
             <input 
               type="text" 
               value={newCommName} 
               onChange={(e) => setNewCommName(e.target.value)} 
-              placeholder="e.g. Municipal Building Renovation Evaluation Committee..." 
+              placeholder={t('create_committee.ph_comm_name')}
               className={styles.inputField}
             />
           </div>
 
           <div className={styles.formGroup} style={{ position: 'relative' }}>
-            <label>Search for target tender or browse all:</label>
+            <label>{t('create_committee.lbl_select_tender')}</label>
             
             {selectedTender ? (
               <div className={styles.selectedTenderBadge}>
@@ -98,7 +101,7 @@ export default function CreateCommittee({ onCancel, onSave, availableTenders, av
                   onClick={() => { setSelectedTender(''); setTenderTitleToShow(''); }}
                   className={styles.clearTenderBtn}
                 >
-                  ✕ Change
+                  {t('create_committee.btn_change_tender')}
                 </button>
               </div>
             ) : (
@@ -106,7 +109,7 @@ export default function CreateCommittee({ onCancel, onSave, availableTenders, av
                 <div className={styles.searchFieldWrapper}>
                   <input 
                     type="text"
-                    placeholder="🔍 Type to search or click arrow to browse all..."
+                    placeholder={t('create_committee.ph_tender_search')}
                     value={tenderSearch}
                     onChange={(e) => {
                       setTenderSearch(e.target.value);
@@ -129,15 +132,15 @@ export default function CreateCommittee({ onCancel, onSave, availableTenders, av
                 {showTenderDropdown && (
                   <div className={styles.searchResultsDropdown}>
                     {filteredTenders.length === 0 ? (
-                      <div className={styles.noResultsItem}>No tenders currently available...</div>
+                      <div className={styles.noResultsItem}>{t('create_committee.no_tenders_found')}</div>
                     ) : (
-                      filteredTenders.map(t => (
+                      filteredTenders.map(tenderItem => (
                         <div 
-                          key={t.id} 
+                          key={tenderItem.id} 
                           className={styles.searchResultItem}
-                          onClick={() => handleSelectTender(t)}
+                          onClick={() => handleSelectTender(tenderItem)}
                         >
-                          <strong>{t.number}</strong> - {t.title}
+                          <strong>{tenderItem.number}</strong> - {tenderItem.title}
                         </div>
                       ))
                     )}
@@ -150,11 +153,11 @@ export default function CreateCommittee({ onCancel, onSave, availableTenders, av
 
         <div className={styles.formSection}>
           <div className={styles.sectionHeaderBar}>
-            <h4>👥 Assign Committee Members & Functional Roles</h4>
+            <h4>{t('create_committee.sec_members_title')}</h4>
             <div className={styles.searchBoxWrapper}>
               <input 
                 type="text"
-                placeholder="🔍 Search employee name..."
+                placeholder={t('create_committee.ph_employee_search')}
                 value={employeeSearch}
                 onChange={(e) => setEmployeeSearch(e.target.value)}
                 className={styles.searchInputField}
@@ -162,11 +165,11 @@ export default function CreateCommittee({ onCancel, onSave, availableTenders, av
             </div>
           </div>
           
-          <p className={styles.sectionHint}>Select employees and specify their functional role within the committee (Minimum 3 members required).</p>
+          <p className={styles.sectionHint}>{t('create_committee.sec_hint')}</p>
           
           <div className={styles.employeesGrid}>
             {filteredEmployees.length === 0 ? (
-              <p className={styles.noDataText}>No employee found with this name.</p>
+              <p className={styles.noDataText}>{t('create_committee.no_employees_found')}</p>
             ) : (
               filteredEmployees.map(emp => {
                 const isChecked = chosenMembers.some(m => m.employeeId === emp.id);
@@ -189,10 +192,10 @@ export default function CreateCommittee({ onCancel, onSave, availableTenders, av
                         onChange={(e) => handleRoleChange(emp.id, e.target.value)}
                         className={styles.roleSelect}
                       >
-                        <option value="Committee Chair">Committee Chair</option>
-                        <option value="Technical Member">Technical Member</option>
-                        <option value="Financial Member">Financial Member</option>
-                        <option value="Committee Rapporteur">Committee Rapporteur</option>
+                        <option value="Committee Chair">{t('create_committee.roles.chair')}</option>
+                        <option value="Technical Member">{t('create_committee.roles.technical')}</option>
+                        <option value="Financial Member">{t('create_committee.roles.financial')}</option>
+                        <option value="Committee Rapporteur">{t('create_committee.roles.rapporteur')}</option>
                       </select>
                     )}
                   </div>
@@ -203,8 +206,8 @@ export default function CreateCommittee({ onCancel, onSave, availableTenders, av
         </div>
 
         <div className={styles.formActions}>
-          <button type="submit" className={styles.submitBtn}>Approve & Save Committee</button>
-          <button type="button" className={styles.cancelBtn} onClick={onCancel}>Cancel & Return</button>
+          <button type="submit" className={styles.submitBtn}>{t('create_committee.btn_approve')}</button>
+          <button type="button" className={styles.cancelBtn} onClick={onCancel}>{t('create_committee.btn_cancel')}</button>
         </div>
       </form>
     </div>

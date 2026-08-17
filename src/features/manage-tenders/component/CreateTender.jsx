@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import styles from "./CreateTender.module.css";
 
 export default function CreateTender({
@@ -6,6 +7,7 @@ export default function CreateTender({
   existingCount = 5,
   onCancel,
 }) {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -33,19 +35,19 @@ export default function CreateTender({
 
   const handleSubmit = useCallback((status) => {
     if (!formData.title.trim()) {
-      alert("Please enter tender title first.");
+      alert(t("create_tender.err_title"));
       return;
     }
     if (!formData.description.trim()) {
-      alert("Please enter full tender description.");
+      alert(t("create_tender.err_desc"));
       return;
     }
     if (!formData.estimated_value) {
-      alert("Please enter estimated value.");
+      alert(t("create_tender.err_value"));
       return;
     }
     if (!formData.execution_period.trim()) {
-      alert("Please enter execution period.");
+      alert(t("create_tender.err_period"));
       return;
     }
 
@@ -63,10 +65,10 @@ export default function CreateTender({
 
     alert(
       status === "DRAFT"
-        ? `Tender ${tenderNumber} saved as draft successfully!`
-        : `Tender ${tenderNumber} published live for partner bids!`,
+        ? t("create_tender.msg_draft_success", { number: tenderNumber })
+        : t("create_tender.msg_publish_success", { number: tenderNumber })
     );
-  }, [formData, tenderNumber, onAddTender]);
+  }, [formData, tenderNumber, onAddTender, t]);
 
   const handleCancelClick = useCallback(() => {
     onCancel?.();
@@ -77,26 +79,26 @@ export default function CreateTender({
       {/* Header */}
       <div className={styles.header}>
         <div className={styles.titleArea}>
-          <h2>Create New Tender</h2>
-          <p>Fill out the fields below accurately to publish the tender opportunity.</p>
+          <h2>{t("create_tender.page_title")}</h2>
+          <p>{t("create_tender.page_subtitle")}</p>
         </div>
         <button
           onClick={handleCancelClick}
           className={styles.cancelBtnTop}
-          title="Back to Dashboard"
+          title={t("create_tender.cancel_return")}
         >
-          Cancel & Return
+          {t("create_tender.cancel_return")}
         </button>
       </div>
 
       <div className={styles.formContainer}>
         {/* Section 1: Basic Info */}
         <section className={styles.formSection}>
-          <h3 className={styles.sectionTitle}>Basic Tender Information</h3>
+          <h3 className={styles.sectionTitle}>{t("create_tender.sec_basic_info")}</h3>
 
           <div className={styles.row}>
             <div className={styles.fieldGroup}>
-              <label htmlFor="tender_number">Tender Number (Auto Generated)</label>
+              <label htmlFor="tender_number">{t("create_tender.lbl_tender_number")}</label>
               <input
                 type="text"
                 id="tender_number"
@@ -106,12 +108,12 @@ export default function CreateTender({
               />
             </div>
             <div className={styles.fieldGroup}>
-              <label htmlFor="title">Tender Title *</label>
+              <label htmlFor="title">{t("create_tender.lbl_title")}</label>
               <input
                 type="text"
                 id="title"
                 name="title"
-                placeholder="e.g. Infrastructure Development Project"
+                placeholder={t("create_tender.ph_title")}
                 value={formData.title}
                 onChange={handleChange}
                 required
@@ -121,11 +123,11 @@ export default function CreateTender({
           </div>
 
           <div className={styles.fieldGroupFull}>
-            <label htmlFor="description">Full Tender Description *</label>
+            <label htmlFor="description">{t("create_tender.lbl_description")}</label>
             <textarea
               id="description"
               name="description"
-              placeholder="Enter detailed engineering or operational scope and objectives..."
+              placeholder={t("create_tender.ph_description")}
               value={formData.description}
               onChange={handleChange}
               rows={4}
@@ -137,16 +139,16 @@ export default function CreateTender({
 
         {/* Section 2: Financial & Timeline */}
         <section className={styles.formSection}>
-          <h3 className={styles.sectionTitle}>Financial & Timeline Details</h3>
+          <h3 className={styles.sectionTitle}>{t("create_tender.sec_financial_timeline")}</h3>
 
           <div className={styles.row}>
             <div className={styles.fieldGroup}>
-              <label htmlFor="estimated_value">Estimated Value *</label>
+              <label htmlFor="estimated_value">{t("create_tender.lbl_estimated_value")}</label>
               <input
                 type="number"
                 id="estimated_value"
                 name="estimated_value"
-                placeholder="Enter estimated project budget"
+                placeholder={t("create_tender.ph_estimated_value")}
                 value={formData.estimated_value}
                 onChange={handleChange}
                 required
@@ -155,7 +157,7 @@ export default function CreateTender({
             </div>
 
             <div className={styles.fieldGroup}>
-              <label htmlFor="currency">Currency *</label>
+              <label htmlFor="currency">{t("create_tender.lbl_currency")}</label>
               <select
                 id="currency"
                 name="currency"
@@ -163,19 +165,19 @@ export default function CreateTender({
                 onChange={handleChange}
                 className={styles.selectField}
               >
-                <option value="SAR">SAR (Saudi Riyal)</option>
-                <option value="USD">USD (US Dollar)</option>
-                <option value="SYR">SYR (Syrian Pound)</option>
+                <option value="SAR">SAR</option>
+                <option value="USD">USD</option>
+                <option value="SYR">SYR</option>
               </select>
             </div>
 
             <div className={styles.fieldGroup}>
-              <label htmlFor="execution_period">Execution Period *</label>
+              <label htmlFor="execution_period">{t("create_tender.lbl_execution_period")}</label>
               <input
                 type="text"
                 id="execution_period"
                 name="execution_period"
-                placeholder="e.g. 12 Months"
+                placeholder={t("create_tender.ph_execution_period")}
                 value={formData.execution_period}
                 onChange={handleChange}
                 required
@@ -187,10 +189,10 @@ export default function CreateTender({
 
         {/* Section 3: Documents */}
         <section className={styles.formSection}>
-          <h3 className={styles.sectionTitle}>Tender Documents & Files</h3>
+          <h3 className={styles.sectionTitle}>{t("create_tender.sec_documents")}</h3>
           <div className={styles.fileUploadArea}>
             <p className={styles.fileUploadText}>
-              Please attach approved technical specifications and Terms of Reference (TOR)
+              {t("create_tender.doc_upload_note")}
             </p>
             <div className={styles.customFileInputWrapper}>
               <input
@@ -217,11 +219,11 @@ export default function CreateTender({
                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
                   />
                 </svg>
-                <span>Choose File</span>
+                <span>{t("create_tender.btn_choose_file")}</span>
               </label>
               {formData.fileName && (
                 <span className={styles.fileNameText}>
-                  Selected File: {formData.fileName}
+                  {t("create_tender.selected_file", { fileName: formData.fileName })}
                 </span>
               )}
             </div>
@@ -235,7 +237,7 @@ export default function CreateTender({
             onClick={() => handleSubmit("DRAFT")}
             className={styles.draftBtn}
           >
-            Save as Draft
+            {t("create_tender.btn_save_draft")}
           </button>
 
           <button
@@ -243,7 +245,7 @@ export default function CreateTender({
             onClick={() => handleSubmit("PUBLISHED")}
             className={styles.publishBtn}
           >
-            Publish Tender Immediately
+            {t("create_tender.btn_publish_now")}
           </button>
         </div>
       </div>

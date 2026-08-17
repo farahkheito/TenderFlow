@@ -284,3 +284,41 @@ input:checked + .slider .sliderKnob {
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(14, 165, 233, 0.4);
 }
+/* ── Language Selection Card ── */
+.languageSelectors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.langCard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  border: 2px solid var(--border-color, #E2E8F0);
+  border-radius: 12px;
+  background: rgba(248, 250, 252, 0.5);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-color, #0F172A);
+}
+
+.langCard:hover {
+  border-color: #0EA5E9;
+  background: rgba(14, 165, 233, 0.04);
+}
+
+.langCard.activeLang {
+  border-color: #0EA5E9;
+  background: rgba(14, 165, 233, 0.08);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+.flagIcon {
+  font-size: 1.2rem;
+}

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import styles from './TenderDetailsPage.module.css';
 
 export default function TenderDetailsPage({ 
@@ -7,6 +8,17 @@ export default function TenderDetailsPage({
   onUpdateTechnicalStatus, 
   onUnsealFinancialProposal 
 }) {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
+
+  const getDocTypeBadgeLabel = useCallback((type) => {
+    switch (type) {
+      case 'Technical Proposal': return t('tender_details.doc_type_technical');
+      case 'Financial Proposal': return t('tender_details.doc_type_financial');
+      default: return t('tender_details.doc_type_legal');
+    }
+  }, [t]);
+
   if (!bid) return null;
 
   return (
@@ -14,47 +26,55 @@ export default function TenderDetailsPage({
       {/* Top Bar Navigation */}
       <div className={styles.topBar}>
         <button className={styles.backBtn} onClick={onBack}>
-          ➔ Return to Bids List
+          {isRtl ? '➔ ' : '➔ '}{t('tender_details.btn_return')}
         </button>
         <div className={styles.pageHeader}>
-          <h2>Bid Details: {bid.organization.name}</h2>
-          <p>Tender: {bid.tender.title} ({bid.tender.tender_number})</p>
+          <h2>{t('tender_details.bid_details_title', { name: bid.organization.name })}</h2>
+          <p>
+            {t('tender_details.tender_sub_info', { 
+              title: bid.tender.title, 
+              number: bid.tender.tender_number 
+            })}
+          </p>
         </div>
       </div>
 
       {/* Evaluation Control Card */}
       <div className={`${styles.card} ${styles.evalCard}`}>
-        <h3 className={styles.cardTitle}>⚙️ Technical Evaluation & Financial Unsealing</h3>
+        <h3 className={styles.cardTitle}>{t('tender_details.sec_eval_title')}</h3>
         <div className={styles.controlGrid}>
           <div className={styles.controlGroup}>
-            <label>Technical Evaluation Decision:</label>
+            <label>{t('tender_details.lbl_tech_decision')}</label>
             <select 
               value={bid.technicalStatus} 
               onChange={(e) => onUpdateTechnicalStatus(bid.id, e.target.value)}
               className={styles.selectInput}
             >
-              <option value="PENDING">⏳ Pending Technical Screening</option>
-              <option value="PASSED">✓ Technical Passed (Qualified for Financial Phase)</option>
-              <option value="FAILED">✕ Non-Compliant (Technically Disqualified)</option>
+              <option value="PENDING">{t('tender_details.opt_tech_pending')}</option>
+              <option value="PASSED">{t('tender_details.opt_tech_passed')}</option>
+              <option value="FAILED">{t('tender_details.opt_tech_failed')}</option>
             </select>
           </div>
 
           <div className={styles.controlGroup}>
-            <label>Financial Envelope Status:</label>
+            <label>{t('tender_details.lbl_financial_status')}</label>
             {bid.isFinancialUnsealed ? (
               <span className={styles.statusText} style={{ color: '#059669' }}>
-                🔓 Financial Envelope Unsealed (Amount: {bid.amount.toLocaleString()} {bid.currency})
+                {t('tender_details.financial_unsealed_msg', {
+                  amount: bid.amount.toLocaleString(),
+                  currency: bid.currency
+                })}
               </span>
             ) : bid.technicalStatus === 'PASSED' ? (
               <button 
                 onClick={() => onUnsealFinancialProposal(bid.id)}
                 className={styles.unsealBtn}
               >
-                🔓 Unseal Financial Envelope Now
+                {t('tender_details.btn_unseal_now')}
               </button>
             ) : (
               <span className={styles.statusText} style={{ color: '#94a3b8' }}>
-                🔒 Technical acceptance required to unseal financial envelope
+                {t('tender_details.financial_locked_msg')}
               </span>
             )}
           </div>
@@ -63,22 +83,22 @@ export default function TenderDetailsPage({
 
       {/* Guarantee Card */}
       <div className={styles.card}>
-        <h3 className={styles.cardTitle}>📋 Bid Guarantee & Bank Bond (BID_GUARANTEE)</h3>
+        <h3 className={styles.cardTitle}>{t('tender_details.sec_guarantee_title')}</h3>
         <div className={styles.guaranteeGrid}>
           <div className={styles.guaranteeItem}>
-            <label>Bank Guarantee Number</label>
+            <label>{t('tender_details.lbl_guarantee_num')}</label>
             <span>{bid.guarantee.number}</span>
           </div>
           <div className={styles.guaranteeItem}>
-            <label>Guarantee Amount</label>
+            <label>{t('tender_details.lbl_guarantee_amount')}</label>
             <span className={styles.gAmount}>{bid.guarantee.amount.toLocaleString()} {bid.currency}</span>
           </div>
           <div className={styles.guaranteeItem}>
-            <label>Issuing Bank</label>
+            <label>{t('tender_details.lbl_issuing_bank')}</label>
             <span>{bid.guarantee.bank}</span>
           </div>
           <div className={styles.guaranteeItem}>
-            <label>Expiry Date</label>
+            <label>{t('tender_details.lbl_expiry_date')}</label>
             <span>{bid.guarantee.expiry_date}</span>
           </div>
         </div>
@@ -86,7 +106,7 @@ export default function TenderDetailsPage({
 
       {/* Documents Card */}
       <div className={styles.card}>
-        <h3 className={styles.cardTitle}>📂 Attached Documents & Proposals (BID_DOCUMENT)</h3>
+        <h3 className={styles.cardTitle}>{t('tender_details.sec_docs_title')}</h3>
         <div className={styles.docsList}>
           {bid.documents.map((doc, idx) => {
             const isFinancialLocked = doc.type === 'Financial Proposal' && !bid.isFinancialUnsealed;
@@ -95,15 +115,14 @@ export default function TenderDetailsPage({
               <div key={idx} className={styles.docRow}>
                 <div className={styles.docTypeZone}>
                   <span className={styles.docTypeBadge}>
-                    {doc.type === 'Technical Proposal' ? 'Technical Proposal' : 
-                     doc.type === 'Financial Proposal' ? 'Financial Proposal' : 'Legal Documents'}
+                    {getDocTypeBadgeLabel(doc.type)}
                   </span>
                   <span className={styles.docName}>{doc.name}</span>
                 </div>
                 <button 
                   className={styles.downloadBtn} 
                   disabled={isFinancialLocked}
-                  onClick={() => alert(`Downloading file: ${doc.name}`)}
+                  onClick={() => alert(t('tender_details.download_alert', { name: doc.name }))}
                   style={isFinancialLocked ? {
                     borderColor: '#cbd5e1',
                     color: '#94a3b8',
@@ -111,7 +130,9 @@ export default function TenderDetailsPage({
                     cursor: 'not-allowed'
                   } : {}}
                 >
-                  {isFinancialLocked ? '🔒 Encrypted (Awaiting Technical Report)' : 'Download Document'}
+                  {isFinancialLocked 
+                    ? t('tender_details.btn_download_encrypted') 
+                    : t('tender_details.btn_download_doc')}
                 </button>
               </div>
             );

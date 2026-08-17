@@ -1,18 +1,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import styles from './ReceivedBids.module.css';
 import TenderDetailsPage from './TenderDetailsPage';
-
-// Extracted pure helper functions to avoid re-creation on every render cycle
-const getStatusText = (status) => {
-  switch (status) {
-    case 'SUBMITTED': return 'New Submission';
-    case 'UNDER_REVIEW': return 'Under Technical Evaluation';
-    case 'ACCEPTED': return 'Accepted & Financial Unsealed';
-    case 'REJECTED': return 'Rejected / Disqualified';
-    case 'AWARDED': return 'Awarded';
-    default: return status;
-  }
-};
 
 const getStatusClass = (status) => {
   switch (status) {
@@ -26,6 +15,19 @@ const getStatusClass = (status) => {
 };
 
 export default function ReceivedBids() {
+  const { t } = useTranslation();
+
+  const getStatusText = useCallback((status) => {
+    switch (status) {
+      case 'SUBMITTED': return t('received_bids.status.submitted');
+      case 'UNDER_REVIEW': return t('received_bids.status.under_review');
+      case 'ACCEPTED': return t('received_bids.status.accepted');
+      case 'REJECTED': return t('received_bids.status.rejected');
+      case 'AWARDED': return t('received_bids.status.awarded');
+      default: return status;
+    }
+  }, [t]);
+
   const [bids, setBids] = useState([
     {
       id: 1,
@@ -179,24 +181,24 @@ export default function ReceivedBids() {
     <div className={styles.wrapper}>
       <div className={styles.header}>
         <div className={styles.titleArea}>
-          <h2>Received Bids Management & Conditional Evaluation</h2>
-          <p>Review technical proposals, evaluate eligibility, and unseal financial envelopes for qualified bidders only.</p>
+          <h2>{t('received_bids.page_title')}</h2>
+          <p>{t('received_bids.page_subtitle')}</p>
         </div>
       </div>
 
       <div className={styles.statsGrid}>
         <div className={styles.statCard}>
-          <span className={styles.statLabel}>Total Bids Received</span>
+          <span className={styles.statLabel}>{t('received_bids.stat_total_bids')}</span>
           <span className={styles.statValue}>{stats.totalBids}</span>
         </div>
         <div className={styles.statCard}>
-          <span className={styles.statLabel}>Bids Pending Technical Screening</span>
+          <span className={styles.statLabel}>{t('received_bids.stat_pending_bids')}</span>
           <span className={styles.statValue}>{stats.pendingBids}</span>
         </div>
         <div className={styles.statCard}>
-          <span className={styles.statLabel}>Highest Amount (Unsealed Envelopes)</span>
+          <span className={styles.statLabel}>{t('received_bids.stat_highest_amount')}</span>
           <span className={`${styles.statValue} ${styles.blueText}`}>
-            {stats.maxAmount > 0 ? `${stats.maxAmount.toLocaleString()} SAR` : '🔒 Sealed'}
+            {stats.maxAmount > 0 ? `${stats.maxAmount.toLocaleString()} SAR` : t('received_bids.sealed')}
           </span>
         </div>
       </div>
@@ -205,17 +207,25 @@ export default function ReceivedBids() {
         <div className={styles.searchWrapper}>
           <input
             type="text"
-            placeholder="Search by organization name or tender number..."
+            placeholder={t('received_bids.search_placeholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className={styles.searchInput}
           />
         </div>
         <div className={styles.filterTabs}>
-          <button className={activeFilter === 'ALL' ? styles.activeTab : ''} onClick={() => setActiveFilter('ALL')}>All Bids</button>
-          <button className={activeFilter === 'SUBMITTED' ? styles.activeTab : ''} onClick={() => setActiveFilter('SUBMITTED')}>Recently Submitted</button>
-          <button className={activeFilter === 'UNDER_REVIEW' ? styles.activeTab : ''} onClick={() => setActiveFilter('UNDER_REVIEW')}>Under Review</button>
-          <button className={activeFilter === 'ACCEPTED' ? styles.activeTab : ''} onClick={() => setActiveFilter('ACCEPTED')}>Financial Unsealed</button>
+          <button className={activeFilter === 'ALL' ? styles.activeTab : ''} onClick={() => setActiveFilter('ALL')}>
+            {t('received_bids.tab_all')}
+          </button>
+          <button className={activeFilter === 'SUBMITTED' ? styles.activeTab : ''} onClick={() => setActiveFilter('SUBMITTED')}>
+            {t('received_bids.tab_submitted')}
+          </button>
+          <button className={activeFilter === 'UNDER_REVIEW' ? styles.activeTab : ''} onClick={() => setActiveFilter('UNDER_REVIEW')}>
+            {t('received_bids.tab_under_review')}
+          </button>
+          <button className={activeFilter === 'ACCEPTED' ? styles.activeTab : ''} onClick={() => setActiveFilter('ACCEPTED')}>
+            {t('received_bids.tab_accepted')}
+          </button>
         </div>
       </div>
 
@@ -223,18 +233,20 @@ export default function ReceivedBids() {
         <table className={styles.bidsTable}>
           <thead>
             <tr>
-              <th>Submitting Organization</th>
-              <th>Target Tender</th>
-              <th>Technical Evaluation</th>
-              <th>Financial Proposal Amount</th>
-              <th>Bid Status</th>
-              <th>Actions</th>
+              <th>{t('received_bids.col_submitting_org')}</th>
+              <th>{t('received_bids.col_target_tender')}</th>
+              <th>{t('received_bids.col_tech_eval')}</th>
+              <th>{t('received_bids.col_financial_amount')}</th>
+              <th>{t('received_bids.col_bid_status')}</th>
+              <th>{t('received_bids.col_actions')}</th>
             </tr>
           </thead>
           <tbody>
             {filteredBids.length === 0 ? (
               <tr>
-                <td colSpan="6" className={styles.noDataCell}>No bids match the current search criteria.</td>
+                <td colSpan="6" className={styles.noDataCell}>
+                  {t('received_bids.no_bids_found')}
+                </td>
               </tr>
             ) : (
               filteredBids.map((bid) => (
@@ -242,7 +254,9 @@ export default function ReceivedBids() {
                   <td>
                     <div className={styles.orgInfo}>
                       <span className={styles.orgName}>{bid.organization.name}</span>
-                      <span className={styles.taxNum}>Tax ID: {bid.organization.tax_number}</span>
+                      <span className={styles.taxNum}>
+                        {t('received_bids.tax_id_label', { tax: bid.organization.tax_number })}
+                      </span>
                     </div>
                   </td>
                   <td>
@@ -252,9 +266,21 @@ export default function ReceivedBids() {
                     </div>
                   </td>
                   <td>
-                    {bid.technicalStatus === 'PASSED' && <span style={{ color: '#059669', fontWeight: 'bold' }}>✓ Technical Evaluation Passed</span>}
-                    {bid.technicalStatus === 'FAILED' && <span style={{ color: '#dc2626', fontWeight: 'bold' }}>✕ Disqualified Technically</span>}
-                    {bid.technicalStatus === 'PENDING' && <span style={{ color: '#d97706', fontWeight: 'bold' }}>⏳ Technical Screening Pending</span>}
+                    {bid.technicalStatus === 'PASSED' && (
+                      <span style={{ color: '#059669', fontWeight: 'bold' }}>
+                        {t('received_bids.tech_passed')}
+                      </span>
+                    )}
+                    {bid.technicalStatus === 'FAILED' && (
+                      <span style={{ color: '#dc2626', fontWeight: 'bold' }}>
+                        {t('received_bids.tech_failed')}
+                      </span>
+                    )}
+                    {bid.technicalStatus === 'PENDING' && (
+                      <span style={{ color: '#d97706', fontWeight: 'bold' }}>
+                        {t('received_bids.tech_pending')}
+                      </span>
+                    )}
                   </td>
                   <td>
                     {!bid.isFinancialUnsealed ? (
@@ -269,7 +295,7 @@ export default function ReceivedBids() {
                         fontSize: '12px',
                         fontWeight: '600'
                       }}>
-                        🔒 Financial Envelope Sealed
+                        {t('received_bids.financial_sealed')}
                       </span>
                     ) : (
                       <>
@@ -285,7 +311,7 @@ export default function ReceivedBids() {
                   </td>
                   <td>
                     <button className={styles.viewDetailsBtn} onClick={() => setSelectedBid(bid)}>
-                      Preview & Evaluate
+                      {t('received_bids.btn_preview_evaluate')}
                     </button>
                   </td>
                 </tr>

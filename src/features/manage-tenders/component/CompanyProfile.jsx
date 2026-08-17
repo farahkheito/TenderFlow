@@ -1,11 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import styles from './CompanyProfile.module.css';
 
 export default function CompanyProfile({ initialData, onSave }) {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
+
   const [isEditing, setIsEditing] = useState(false);
   const [hasPendingUpdate, setHasPendingUpdate] = useState(false);
   const [showSuccessMsg, setShowSuccessMsg] = useState(false);
-  
+
   const [profile, setProfile] = useState({
     companyName: '',
     registrationNumber: '',
@@ -89,25 +93,40 @@ export default function CompanyProfile({ initialData, onSave }) {
     setIsEditing(true);
   };
 
-  const getStatusBadge = (status) => {
+  const getStatusBadge = useCallback((status) => {
     if (hasPendingUpdate) {
-      return { text: 'Pending Admin Approval ⏳', style: { backgroundColor: '#fef3c7', color: '#d97706' } };
+      return { 
+        text: t('company_profile.status.pending_approval'), 
+        style: { backgroundColor: '#fef3c7', color: '#d97706' } 
+      };
     }
     switch (status) {
-      case 'ACTIVE': return { text: 'Active Account (Publishing Enabled)', style: { backgroundColor: 'rgba(45, 212, 191, 0.1)', color: '#0f766e' } };
-      case 'PENDING': return { text: 'Under Review', style: { backgroundColor: '#fef3c7', color: '#d97706' } };
-      case 'SUSPENDED': return { text: 'Account Temporarily Suspended', style: { backgroundColor: '#fee2e2', color: '#dc2626' } };
-      default: return { text: status, style: { backgroundColor: '#f1f5f9', color: '#475569' } };
+      case 'ACTIVE': return { 
+        text: t('company_profile.status.active'), 
+        style: { backgroundColor: 'rgba(45, 212, 191, 0.1)', color: '#0f766e' } 
+      };
+      case 'PENDING': return { 
+        text: t('company_profile.status.pending_review'), 
+        style: { backgroundColor: '#fef3c7', color: '#d97706' } 
+      };
+      case 'SUSPENDED': return { 
+        text: t('company_profile.status.suspended'), 
+        style: { backgroundColor: '#fee2e2', color: '#dc2626' } 
+      };
+      default: return { 
+        text: status, 
+        style: { backgroundColor: '#f1f5f9', color: '#475569' } 
+      };
     }
-  };
+  }, [hasPendingUpdate, t]);
 
   const currentStatus = getStatusBadge(profile.status);
 
   return (
     <div className={styles.profileContainer}>
       <div className={styles.profileHeader}>
-        <h3>🏢 Company Profile</h3>
-        <p>Official registered and approved company profile details.</p>
+        <h3>{t('company_profile.page_title')}</h3>
+        <p>{t('company_profile.page_subtitle')}</p>
       </div>
 
       {hasPendingUpdate && (
@@ -120,7 +139,7 @@ export default function CompanyProfile({ initialData, onSave }) {
           fontWeight: '500',
           border: '1px solid #fde68a'
         }}>
-          ⏳ <strong>Update Request Submitted:</strong> Changes are pending review and approval by System Admin.
+          {t('company_profile.pending_notice')}
         </div>
       )}
 
@@ -134,7 +153,7 @@ export default function CompanyProfile({ initialData, onSave }) {
           fontWeight: 'bold',
           border: '1px solid #a7f3d0'
         }}>
-          ✓ Changes submitted successfully to system administrator for approval!
+          {t('company_profile.success_notice')}
         </div>
       )}
 
@@ -149,20 +168,20 @@ export default function CompanyProfile({ initialData, onSave }) {
               ) : (
                 <div className={styles.logoPlaceholder}>
                   <span>🏢</span>
-                  <p>Logo</p>
+                  <p>{t('company_profile.logo_placeholder')}</p>
                 </div>
               )}
             </div>
             {isEditing && (
               <label className={styles.uploadBtn}>
-                Update Logo
+                {t('company_profile.btn_update_logo')}
                 <input type="file" accept="image/*" onChange={handleLogoChange} hidden />
               </label>
             )}
           </div>
 
           <div className={styles.companyMainInfo}>
-            <h2>{profile.companyName || 'Loading Name...'}</h2>
+            <h2>{profile.companyName || t('company_profile.loading_name')}</h2>
             <span className={styles.badge} style={currentStatus.style}>
               {currentStatus.text}
             </span>
@@ -173,7 +192,7 @@ export default function CompanyProfile({ initialData, onSave }) {
         <div className={styles.infoGrid}>
           
           <div className={styles.formGroup}>
-            <label>Official Organization Name:</label>
+            <label>{t('company_profile.lbl_official_name')}</label>
             <input 
               type="text" 
               name="companyName" 
@@ -185,7 +204,7 @@ export default function CompanyProfile({ initialData, onSave }) {
           </div>
 
           <div className={styles.formGroup}>
-            <label>Commercial Register Number (CR):</label>
+            <label>{t('company_profile.lbl_cr_number')}</label>
             <input 
               type="text" 
               name="registrationNumber" 
@@ -197,7 +216,7 @@ export default function CompanyProfile({ initialData, onSave }) {
           </div>
 
           <div className={styles.formGroup}>
-            <label>Tax Identification Number (VAT):</label>
+            <label>{t('company_profile.lbl_vat_number')}</label>
             <input 
               type="text" 
               name="taxNumber" 
@@ -209,7 +228,7 @@ export default function CompanyProfile({ initialData, onSave }) {
           </div>
 
           <div className={styles.formGroup}>
-            <label>Approved Commercial Activity:</label>
+            <label>{t('company_profile.lbl_commercial_activity')}</label>
             <input 
               type="text" 
               name="commercialActivity" 
@@ -221,7 +240,7 @@ export default function CompanyProfile({ initialData, onSave }) {
           </div>
 
           <div className={styles.formGroup}>
-            <label>Official Correspondence Email:</label>
+            <label>{t('company_profile.lbl_email')}</label>
             <input 
               type="email" 
               name="email" 
@@ -229,12 +248,12 @@ export default function CompanyProfile({ initialData, onSave }) {
               onChange={handleChange} 
               disabled={!isEditing}
               className={styles.inputField}
-              style={{ direction: 'ltr', textAlign: 'left' }}
+              style={{ direction: 'ltr', textAlign: isRtl ? 'right' : 'left' }}
             />
           </div>
 
           <div className={styles.formGroup}>
-            <label>Verified Phone / Mobile Number:</label>
+            <label>{t('company_profile.lbl_phone')}</label>
             <input 
               type="text" 
               name="phoneNumber" 
@@ -246,7 +265,7 @@ export default function CompanyProfile({ initialData, onSave }) {
           </div>
 
           <div className={styles.formGroup}>
-            <label>City:</label>
+            <label>{t('company_profile.lbl_city')}</label>
             <input 
               type="text" 
               name="city" 
@@ -258,7 +277,7 @@ export default function CompanyProfile({ initialData, onSave }) {
           </div>
 
           <div className={styles.formGroup}>
-            <label>Detailed Geographical Address:</label>
+            <label>{t('company_profile.lbl_address')}</label>
             <input 
               type="text" 
               name="address" 
@@ -275,13 +294,15 @@ export default function CompanyProfile({ initialData, onSave }) {
         <div className={styles.actionRow}>
           {isEditing ? (
             <>
-              <button type="submit" className={styles.saveBtn}>Submit Update Request to Admin</button>
+              <button type="submit" className={styles.saveBtn}>
+                {t('company_profile.btn_submit_update')}
+              </button>
               <button 
                 type="button" 
                 className={styles.cancelBtn} 
                 onClick={(e) => { e.preventDefault(); setIsEditing(false); }}
               >
-                Cancel
+                {t('company_profile.btn_cancel')}
               </button>
             </>
           ) : (
@@ -291,7 +312,9 @@ export default function CompanyProfile({ initialData, onSave }) {
               onClick={handleEnableEditing}
               disabled={hasPendingUpdate}
             >
-              {hasPendingUpdate ? 'Update Request Pending Review' : 'Request Contact Info Update'}
+              {hasPendingUpdate 
+                ? t('company_profile.btn_update_pending') 
+                : t('company_profile.btn_request_update')}
             </button>
           )}
         </div>

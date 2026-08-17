@@ -1,37 +1,43 @@
 import React, { useState, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // 🚀 Lazy load modal components for Committee Portal
 const BidEvaluationForm = lazy(() => import('./BidEvaluationForm'));
 const CommitteeDecisionModal = lazy(() => import('./CommitteeDecisionModal'));
 
-const ModalLoader = () => (
-  <div style={{
-    position: 'fixed',
-    top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 9999,
-    color: '#38BDF8'
-  }}>
-    <div style={{ textAlign: 'center' }}>
-      <div style={{
-        width: '32px',
-        height: '32px',
-        border: '3px solid rgba(56, 189, 248, 0.2)',
-        borderTopColor: '#38BDF8',
-        borderRadius: '50%',
-        animation: 'spin 0.8s linear infinite',
-        margin: '0 auto 12px auto'
-      }} />
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      <span>جاري تحميل النموذج...</span>
+const ModalLoader = () => {
+  const { t } = useTranslation();
+  return (
+    <div style={{
+      position: 'fixed',
+      top: 0, left: 0, right: 0, bottom: 0,
+      backgroundColor: 'rgba(15, 23, 42, 0.75)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 9999,
+      color: '#38BDF8'
+    }}>
+      <div style={{ textAlign: 'center' }}>
+        <div style={{
+          width: '32px',
+          height: '32px',
+          border: '3px solid rgba(56, 189, 248, 0.2)',
+          borderTopColor: '#38BDF8',
+          borderRadius: '50%',
+          animation: 'spin 0.8s linear infinite',
+          margin: '0 auto 12px auto'
+        }} />
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        <span>{t('committee_dashboard.loading_modal')}</span>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default function CommitteeDashboard({ onLogout }) {
+  const { t } = useTranslation();
+
   // Tenders assigned to this committee member with status EVALUATING
   const [tenders, setTenders] = useState([
     {
@@ -97,9 +103,9 @@ export default function CommitteeDashboard({ onLogout }) {
   const [activityLogs, setActivityLogs] = useState([
     {
       id: 1,
-      action: "تسجيل دخول عضو لجنة التقييم",
+      action: t('committee_dashboard.log_login_action'),
       user: "committee@company.com",
-      timestamp: new Date().toLocaleString('ar-SA')
+      timestamp: new Date().toLocaleString()
     }
   ]);
 
@@ -117,7 +123,7 @@ export default function CommitteeDashboard({ onLogout }) {
         id: prev.length + 1,
         action: actionText,
         user: "committee@company.com",
-        timestamp: new Date().toLocaleString('ar-SA')
+        timestamp: new Date().toLocaleString()
       },
       ...prev
     ]);
@@ -142,16 +148,26 @@ export default function CommitteeDashboard({ onLogout }) {
       return { ...prev, [selectedTender.tender_number]: updatedBids };
     });
 
-    logActivity(`توثيق التقييم الفني للمقاول (درجة: ${evalData.technical_score}، قرار: ${evalData.decision}) للمناقصة ${selectedTender.tender_number}`);
+    logActivity(
+      t('committee_dashboard.log_eval_saved', {
+        score: evalData.technical_score,
+        decision: evalData.decision,
+        tenderNo: selectedTender.tender_number
+      })
+    );
     setActiveBidForEval(null);
-  }, [selectedTender, logActivity]);
+  }, [selectedTender, logActivity, t]);
 
   // Step 3: Handle committee chair final approval
   const handleApproveChairDecision = useCallback((decisionData) => {
-    logActivity(`اعتماد التقرير الموحد وفك العروض المالية للعروض المؤهلة للمناقصة ${decisionData.tender_number}`);
+    logActivity(
+      t('committee_dashboard.log_chair_approved', {
+        tenderNo: decisionData.tender_number
+      })
+    );
     setShowDecisionModal(false);
-    alert('تم اعتماد قرار لجنة التقييم وفك المظاريف المالية للمقاولين المؤهلين بنجاح!');
-  }, [logActivity]);
+    alert(t('committee_dashboard.alert_decision_approved'));
+  }, [logActivity, t]);
 
   // Step 4: Handle Contract Awarding
   const handleIssueContract = useCallback(() => {
@@ -163,7 +179,7 @@ export default function CommitteeDashboard({ onLogout }) {
       contractor_name: winningBid.organization_name,
       amount: winningBid.financial_amount,
       currency: selectedTender.currency,
-      created_at: new Date().toLocaleDateString('ar-SA'),
+      created_at: new Date().toLocaleDateString(),
       status: "ISSUED"
     };
 
@@ -177,11 +193,17 @@ export default function CommitteeDashboard({ onLogout }) {
       return t;
     }));
 
-    logActivity(`ترسية المناقصة ${selectedTender.tender_number} وإصدار العقد الرسمية برقم ${newContract.contract_id} للمقاول ${winningBid.organization_name}`);
+    logActivity(
+      t('committee_dashboard.log_awarded', {
+        tenderNo: selectedTender.tender_number,
+        contractId: newContract.contract_id,
+        contractor: winningBid.organization_name
+      })
+    );
     setShowAwardModal(false);
     setWinningBid(null);
-    alert(`تم إصدار العقد وتوثيقه بنجاح! رقم العقد: ${newContract.contract_id}`);
-  }, [winningBid, selectedTender, logActivity]);
+    alert(`${t('committee_dashboard.alert_contract_issued')} ${newContract.contract_id}`);
+  }, [winningBid, selectedTender, logActivity, t]);
 
   // ⚡ Computed active bids derived with useMemo
   const activeBids = useMemo(() => {
@@ -198,7 +220,6 @@ export default function CommitteeDashboard({ onLogout }) {
       minHeight: '100vh',
       color: '#F8FAFC',
       fontFamily: 'system-ui, -apple-system, sans-serif',
-      direction: 'rtl',
       padding: '0 0 40px 0'
     }}>
       {/* Dedicated Isolated Header */}
@@ -231,10 +252,10 @@ export default function CommitteeDashboard({ onLogout }) {
           </div>
           <div>
             <h2 style={{ margin: 0, fontSize: '1.1rem', color: '#F8FAFC', fontWeight: 'bold' }}>
-              منظومة تقييم اللجان المستقلة (Committee Portal)
+              {t('committee_dashboard.header_title')}
             </h2>
             <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
-              المقيم: committee@company.com • صفة العضوية: رئيس / عضو لجنة الفرز
+              {t('committee_dashboard.evaluator_info')}
             </span>
           </div>
         </div>
@@ -249,7 +270,7 @@ export default function CommitteeDashboard({ onLogout }) {
             fontSize: '0.75rem',
             fontWeight: 'bold'
           }}>
-            🛡️ بيئة تقييم فني مشفرة ومستقلة
+            {t('committee_dashboard.secure_environment_badge')}
           </span>
 
           <button
@@ -268,7 +289,7 @@ export default function CommitteeDashboard({ onLogout }) {
               gap: '6px'
             }}
           >
-            🚪 تسجيل الخروج
+            {t('committee_dashboard.btn_logout')}
           </button>
         </div>
       </header>
@@ -291,17 +312,19 @@ export default function CommitteeDashboard({ onLogout }) {
         }}>
           <div>
             <h3 style={{ margin: '0 0 6px 0', fontSize: '1.05rem', color: '#38BDF8' }}>
-              📋 المناقصات قيد الفرز والتقييم (EVALUATING)
+              {t('committee_dashboard.banner_title')}
             </h3>
             <p style={{ margin: 0, fontSize: '0.85rem', color: '#94A3B8' }}>
-              يرجى تقييم العروض الفنية بدقة. يظل العرض المالي مشفراً ومحجوباً تلقائياً حتى مرحلة اعتماد القرار والفك الآلي للمظاريف.
+              {t('committee_dashboard.banner_desc')}
             </p>
           </div>
-          <div style={{ textAlign: 'right' }}>
+          <div>
             <span style={{ fontSize: '1.6rem', fontWeight: 'bold', color: '#10B981' }}>
               {activeEvaluatingCount}
             </span>
-            <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>مناقصات نشطة للمراجعة</div>
+            <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
+              {t('committee_dashboard.active_tenders_count_label')}
+            </div>
           </div>
         </div>
 
@@ -311,11 +334,11 @@ export default function CommitteeDashboard({ onLogout }) {
           {/* List of EVALUATING Tenders */}
           <div>
             <h4 style={{ margin: '0 0 16px 0', color: '#CBD5E1', fontSize: '1rem' }}>
-              المناقصات المسندة للجنة:
+              {t('committee_dashboard.tenders_section_title')}
             </h4>
             {tenders.length === 0 ? (
               <div style={{ backgroundColor: '#1E293B', padding: '32px', textAlign: 'center', borderRadius: '12px', color: '#94A3B8' }}>
-                لا توجد مناقصات بانتظار التقييم حالياً.
+                {t('committee_dashboard.no_tenders_msg')}
               </div>
             ) : (
               tenders.map((tender) => {
@@ -347,7 +370,7 @@ export default function CommitteeDashboard({ onLogout }) {
                         backgroundColor: isAwarded ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)',
                         color: isAwarded ? '#34D399' : '#FBBF24'
                       }}>
-                        {isAwarded ? 'تمت الترسية (AWARDED)' : 'قيد التقييم (EVALUATING)'}
+                        {isAwarded ? t('committee_dashboard.status_awarded') : t('committee_dashboard.status_evaluating')}
                       </span>
                     </div>
                     <h4 style={{ margin: '0 0 8px 0', fontSize: '1rem', color: '#FFF' }}>
@@ -375,15 +398,15 @@ export default function CommitteeDashboard({ onLogout }) {
                 padding: '20px'
               }}>
                 <h4 style={{ margin: '0 0 12px 0', color: '#34D399', fontSize: '0.95rem' }}>
-                  📜 عقود المناقصات الموثقة (CONTRACT Schema):
+                  {t('committee_dashboard.contracts_section_title')}
                 </h4>
                 <table style={{ width: '100%', fontSize: '0.8rem', borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ color: '#94A3B8', textAlign: 'right', borderBottom: '1px solid #334155' }}>
-                      <th style={{ padding: '8px' }}>رقم العقد</th>
-                      <th style={{ padding: '8px' }}>المقاول الفائز</th>
-                      <th style={{ padding: '8px' }}>القيمة</th>
-                      <th style={{ padding: '8px' }}>التاريخ</th>
+                    <tr style={{ color: '#94A3B8', borderBottom: '1px solid #334155' }}>
+                      <th style={{ padding: '8px' }}>{t('committee_dashboard.col_contract_id')}</th>
+                      <th style={{ padding: '8px' }}>{t('committee_dashboard.col_contractor')}</th>
+                      <th style={{ padding: '8px' }}>{t('committee_dashboard.col_amount')}</th>
+                      <th style={{ padding: '8px' }}>{t('committee_dashboard.col_date')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -409,7 +432,7 @@ export default function CommitteeDashboard({ onLogout }) {
               padding: '20px'
             }}>
               <h4 style={{ margin: '0 0 12px 0', color: '#FBBF24', fontSize: '0.95rem' }}>
-                📜 سجل التدقيق والأنشطة (ACTIVITY_LOG):
+                {t('committee_dashboard.activity_log_title')}
               </h4>
               <div style={{ maxHeight: '160px', overflowY: 'auto' }}>
                 {activityLogs.map(log => (
@@ -440,7 +463,7 @@ export default function CommitteeDashboard({ onLogout }) {
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                 <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#FFF' }}>
-                  عروض المقاولين للمناقصة: {selectedTender.tender_number}
+                  {t('committee_dashboard.bids_panel_title')} {selectedTender.tender_number}
                 </h3>
                 <button
                   onClick={() => setShowDecisionModal(true)}
@@ -455,7 +478,7 @@ export default function CommitteeDashboard({ onLogout }) {
                     fontWeight: 'bold'
                   }}
                 >
-                  🏛️ محضر قرار رئيس اللجنة
+                  {t('committee_dashboard.btn_chair_report')}
                 </button>
               </div>
 
@@ -481,13 +504,15 @@ export default function CommitteeDashboard({ onLogout }) {
                         backgroundColor: hasEval ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
                         color: hasEval ? '#34D399' : '#F87171'
                       }}>
-                        {hasEval ? `تم التقييم (${bid.evaluation.technical_score}/100)` : 'بانتظار التقييم'}
+                        {hasEval 
+                          ? `${t('committee_dashboard.status_evaluated')} (${bid.evaluation.technical_score}/100)` 
+                          : t('committee_dashboard.status_pending_eval')}
                       </span>
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.8rem', color: '#94A3B8', marginBottom: '12px' }}>
-                      <div>📄 العرض الفني: {bid.bid_document}</div>
-                      <div>🏦 الضمان البنكي: {bid.bank_guarantee}</div>
+                      <div>{t('committee_dashboard.label_tech_offer')} {bid.bid_document}</div>
+                      <div>{t('committee_dashboard.label_bank_guarantee')} {bid.bank_guarantee}</div>
                     </div>
 
                     {/* MASKED Financial Envelope Banner */}
@@ -502,7 +527,7 @@ export default function CommitteeDashboard({ onLogout }) {
                       marginBottom: '12px',
                       fontSize: '0.8rem'
                     }}>
-                      <span style={{ color: '#FCA5A5' }}>🔒 العرض المالي (مغلق ومحجوب للمقيم الفني):</span>
+                      <span style={{ color: '#FCA5A5' }}>{t('committee_dashboard.masked_financial_label')}</span>
                       <strong style={{ color: '#F87171', letterSpacing: '2px' }}>*** SAR</strong>
                     </div>
 
@@ -520,7 +545,9 @@ export default function CommitteeDashboard({ onLogout }) {
                           fontWeight: 'bold'
                         }}
                       >
-                        📝 {hasEval ? 'تعديل التقييم الفني' : 'بدء التقييم الفني'}
+                        {hasEval 
+                          ? t('committee_dashboard.btn_edit_eval') 
+                          : t('committee_dashboard.btn_start_eval')}
                       </button>
 
                       {hasEval && selectedTender.status === 'EVALUATING' && (
@@ -537,7 +564,7 @@ export default function CommitteeDashboard({ onLogout }) {
                             fontWeight: 'bold'
                           }}
                         >
-                          🏆 ترسية وإصدار عقد
+                          {t('committee_dashboard.btn_award_contract')}
                         </button>
                       )}
                     </div>
@@ -580,8 +607,7 @@ export default function CommitteeDashboard({ onLogout }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          zIndex: 9999,
-          direction: 'rtl'
+          zIndex: 9999
         }}>
           <div style={{
             backgroundColor: '#1E293B',
@@ -593,27 +619,27 @@ export default function CommitteeDashboard({ onLogout }) {
             color: '#FFF'
           }}>
             <h3 style={{ margin: '0 0 12px 0', color: '#34D399', fontSize: '1.1rem' }}>
-              🏆 تأكيد الترسية وإصدار عقد رسمي (CONTRACT Schema)
+              {t('committee_dashboard.award_modal_title')}
             </h3>
             <p style={{ fontSize: '0.85rem', color: '#CBD5E1', lineHeight: '1.5' }}>
-              أنت على وشك ترسية المناقصة <strong>{selectedTender.tender_number}</strong> على المقاول الفائز:
+              {t('committee_dashboard.award_modal_body_1')} <strong>{selectedTender.tender_number}</strong> {t('committee_dashboard.award_modal_body_2')}
               <br />
               <strong style={{ color: '#38BDF8' }}>{winningBid.organization_name}</strong>
               <br />
-              بمبلغ إجمالي قدره: <strong>{winningBid.financial_amount.toLocaleString()} {selectedTender.currency}</strong>.
+              {t('committee_dashboard.award_modal_body_3')} <strong>{winningBid.financial_amount.toLocaleString()} {selectedTender.currency}</strong>.
             </p>
             <div style={{ marginTop: '20px', display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
               <button
                 onClick={() => setShowAwardModal(false)}
                 style={{ backgroundColor: '#334155', color: '#94A3B8', border: 'none', padding: '8px 16px', borderRadius: '8px', cursor: 'pointer' }}
               >
-                إلغاء
+                {t('committee_dashboard.btn_cancel')}
               </button>
               <button
                 onClick={handleIssueContract}
                 style={{ backgroundColor: '#10B981', color: '#FFF', border: 'none', padding: '8px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}
               >
-                اصدار وثيقة العقد وتوثيق الترسية ✍️
+                {t('committee_dashboard.btn_issue_contract')}
               </button>
             </div>
           </div>

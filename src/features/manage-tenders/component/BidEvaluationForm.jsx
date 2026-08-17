@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
+  const { t } = useTranslation();
   const [technicalScore, setTechnicalScore] = useState(bid?.evaluation?.technical_score || '');
   const [decision, setDecision] = useState(bid?.evaluation?.decision || 'PASSED');
   const [notes, setNotes] = useState(bid?.evaluation?.notes || '');
@@ -10,7 +12,7 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
     e.preventDefault();
     const scoreNum = Number(technicalScore);
     if (isNaN(scoreNum) || scoreNum < 0 || scoreNum > 100) {
-      setError('Please enter a valid technical score between 0 and 100');
+      setError(t('bid_evaluation_form.err_invalid_score'));
       return;
     }
 
@@ -33,7 +35,6 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
       alignItems: 'center',
       justifyContent: 'center',
       zIndex: 9999,
-      direction: 'ltr',
       fontFamily: 'inherit',
       padding: '12px'
     }}>
@@ -61,10 +62,10 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
         }}>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#38BDF8', fontWeight: 'bold' }}>
-              📋 Independent Technical Evaluation Form for Bid
+              {t('bid_evaluation_form.header_title')}
             </h3>
             <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: '#94A3B8' }}>
-              Contractor: <strong>{bid?.organization_name}</strong>
+              {t('bid_evaluation_form.contractor_label')} <strong>{bid?.organization_name}</strong>
             </p>
           </div>
           <button 
@@ -91,7 +92,7 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
             border: '1px solid #1E293B'
           }}>
             <h4 style={{ margin: '0 0 12px 0', fontSize: '0.9rem', color: '#E2E8F0' }}>
-              📑 Attached Technical Documents & Guarantees:
+              {t('bid_evaluation_form.documents_title')}
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
               <div style={{
@@ -105,8 +106,12 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
               }}>
                 <span style={{ fontSize: '1.2rem' }}>📄</span>
                 <div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#CBD5E1' }}>Technical File (BID_DOCUMENT)</div>
-                  <div style={{ fontSize: '0.75rem', color: '#38BDF8' }}>Download / Preview Technical Proposal</div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#CBD5E1' }}>
+                    {t('bid_evaluation_form.bid_document_title')}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: '#38BDF8' }}>
+                    {t('bid_evaluation_form.bid_document_action')}
+                  </div>
                 </div>
               </div>
 
@@ -121,8 +126,12 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
               }}>
                 <span style={{ fontSize: '1.2rem' }}>🏦</span>
                 <div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#CBD5E1' }}>Initial Bank Guarantee (BID_GUARANTEE)</div>
-                  <div style={{ fontSize: '0.75rem', color: '#10B981' }}>Accepted and verified</div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#CBD5E1' }}>
+                    {t('bid_evaluation_form.bank_guarantee_title')}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: '#10B981' }}>
+                    {t('bid_evaluation_form.bank_guarantee_status')}
+                  </div>
                 </div>
               </div>
             </div>
@@ -141,7 +150,7 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
               justifyContent: 'space-between'
             }}>
               <span style={{ fontSize: '0.8rem', color: '#FCA5A5', fontWeight: 'bold' }}>
-                🔒 Financial Proposal (Sealed & Encrypted during Technical Evaluation):
+                {t('bid_evaluation_form.masked_financial_label')}
               </span>
               <span style={{
                 fontSize: '0.9rem',
@@ -175,7 +184,7 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', color: '#CBD5E1', marginBottom: '6px', fontWeight: 'bold' }}>
-                Technical Score Earned (0 - 100) *
+                {t('bid_evaluation_form.lbl_technical_score')}
               </label>
               <input
                 type="number"
@@ -183,7 +192,7 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
                 max="100"
                 value={technicalScore}
                 onChange={(e) => { setTechnicalScore(e.target.value); setError(''); }}
-                placeholder="Enter score (e.g. 85)"
+                placeholder={t('bid_evaluation_form.ph_technical_score')}
                 required
                 style={{
                   width: '100%',
@@ -200,7 +209,7 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
 
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', color: '#CBD5E1', marginBottom: '6px', fontWeight: 'bold' }}>
-                Initial Technical Decision *
+                {t('bid_evaluation_form.lbl_decision')}
               </label>
               <select
                 value={decision}
@@ -216,21 +225,21 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
                   boxSizing: 'border-box'
                 }}
               >
-                <option value="PASSED">Compliant & Passed Evaluation (PASSED)</option>
-                <option value="REJECTED">Technically Disqualified (REJECTED)</option>
+                <option value="PASSED">{t('bid_evaluation_form.option_passed')}</option>
+                <option value="REJECTED">{t('bid_evaluation_form.option_rejected')}</option>
               </select>
             </div>
           </div>
 
           <div style={{ marginBottom: '24px' }}>
             <label style={{ display: 'block', fontSize: '0.85rem', color: '#CBD5E1', marginBottom: '6px', fontWeight: 'bold' }}>
-              Technical Evaluation Notes & Justifications
+              {t('bid_evaluation_form.lbl_notes')}
             </label>
             <textarea
               rows="3"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Enter engineering notes or criteria relied upon..."
+              placeholder={t('bid_evaluation_form.ph_notes')}
               style={{
                 width: '100%',
                 padding: '10px 14px',
@@ -261,7 +270,7 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
                 flex: '1 1 120px'
               }}
             >
-              Cancel
+              {t('bid_evaluation_form.btn_cancel')}
             </button>
             <button
               type="submit"
@@ -277,7 +286,7 @@ export default function BidEvaluationForm({ bid, onSubmit, onCancel }) {
                 flex: '1 1 180px'
               }}
             >
-              Save & Document Evaluation
+              {t('bid_evaluation_form.btn_submit')}
             </button>
           </div>
         </form>

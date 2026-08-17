@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import LoginForm from './LoginForm';
 import mylogo from '../../../assets/logo2.png';
 import styles from './Auth.module.css';
 
 export default function AuthCard({ onLoginSuccess }) {
+  const { t } = useTranslation();
   const [successMsg, setSuccessMsg] = useState(false);
   const canvasRef = useRef(null);
 
@@ -111,7 +113,7 @@ export default function AuthCard({ onLoginSuccess }) {
           {successMsg && (
             <div className={styles.successBanner}>
               <span className={styles.successIcon}>✓</span>
-              <span>Login successful, redirecting...</span>
+              <span>{t('auth.login_success')}</span>
             </div>
           )}
 

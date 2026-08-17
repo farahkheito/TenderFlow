@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { tendersService } from '../services/tenders.service';
 import styles from '../dashboard-page/Dashboard.module.css';
 
 export default function TopHeader({ onNavigate, currentView, onLogout, onToggleMobileSidebar }) {
+  const { t } = useTranslation();
   const [orgDetails, setOrgDetails] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -35,8 +37,8 @@ export default function TopHeader({ onNavigate, currentView, onLogout, onToggleM
         <button 
           className={styles['mobile-menu-btn']} 
           onClick={onToggleMobileSidebar}
-          aria-label="Toggle Navigation Menu"
-          title="Open Menu"
+          aria-label={t('header.toggle_navigation')}
+          title={t('header.open_menu')}
         >
           <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -48,18 +50,18 @@ export default function TopHeader({ onNavigate, currentView, onLogout, onToggleM
             <div className={styles['shimmer-text']} style={{ width: '200px', height: '24px' }}></div>
           ) : orgDetails ? (
             <>
-              <h1>Welcome, {orgDetails.org_name}</h1>
+              <h1>{t('header.welcome', { name: orgDetails.org_name })}</h1>
               <div className={styles['org-meta']}>
                 <span className={styles['meta-badge']}>
-                  <strong>Tax ID:</strong> {orgDetails.tax_number}
+                  <strong>{t('header.tax_id')}:</strong> {orgDetails.tax_number}
                 </span>
                 <span className={styles['meta-badge']}>
-                  <strong>Email:</strong> {orgDetails.email}
+                  <strong>{t('header.email')}:</strong> {orgDetails.email}
                 </span>
               </div>
             </>
           ) : (
-            <h1>Welcome to Publisher Portal</h1>
+            <h1>{t('header.welcome_default')}</h1>
           )}
         </div>
       </div>
@@ -69,7 +71,7 @@ export default function TopHeader({ onNavigate, currentView, onLogout, onToggleM
         <button 
           className={`${styles['notification-btn']} ${currentView === 'COMPANY_PROFILE' ? styles['active-icon-btn'] : ''}`} 
           onClick={() => onNavigate('COMPANY_PROFILE')}
-          title="Company Profile"
+          title={t('header.company_profile')}
         >
           <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -77,7 +79,7 @@ export default function TopHeader({ onNavigate, currentView, onLogout, onToggleM
         </button>
 
         {/* Notifications Icon */}
-        <button className={styles['notification-btn']} title="Notifications">
+        <button className={styles['notification-btn']} title={t('header.notifications')}>
           <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
           </svg>

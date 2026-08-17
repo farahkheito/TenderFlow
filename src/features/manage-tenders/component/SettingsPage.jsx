@@ -1,10 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../context/ThemeContext';
 import styles from './SettingsPage.module.css';
 
 export default function SettingsPage() {
   const { theme, setTheme, toggleTheme, isDark } = useTheme();
+  const { t, i18n } = useTranslation();
   const [showSaveToast, setShowSaveToast] = useState(false);
+
+  // تحديث اتجاه الصفحة (RTL / LTR) ولغة الـ HTML تلقائياً
+  useEffect(() => {
+    const currentLang = i18n.language || 'ar';
+    const isArabic = currentLang.startsWith('ar');
+    
+    document.documentElement.dir = isArabic ? 'rtl' : 'ltr';
+    document.documentElement.lang = isArabic ? 'ar' : 'en';
+  }, [i18n.language]);
+
+  const handleLanguageChange = (lang) => {
+    i18n.changeLanguage(lang);
+  };
 
   const handleSaveSettings = () => {
     setShowSaveToast(true);
@@ -13,24 +28,67 @@ export default function SettingsPage() {
     }, 3000);
   };
 
+  const isArabic = i18n.language?.startsWith('ar');
+
   return (
     <div className={styles.container}>
       {/* Header Title */}
       <div className={styles.header}>
         <h2>
-          <span>⚙️</span> System Settings & Preferences
+          <span>⚙️</span> {t('settings.title')}
         </h2>
-        <p>Customize your TenderFlow portal interface and theme appearance.</p>
+        <p>{t('settings.subtitle')}</p>
       </div>
 
       <div className={styles.settingsGrid}>
+        {/* Language & Regional Settings Card */}
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <div className={styles.cardIcon}>🌐</div>
+            <div>
+              <h3 className={styles.cardTitle}>{t('settings.language_title')}</h3>
+              <p className={styles.cardSubtitle}>{t('settings.language_subtitle')}</p>
+            </div>
+          </div>
+
+          <div className={styles.settingItem}>
+            <div className={styles.settingInfo}>
+              <span className={styles.settingLabel}>{t('settings.select_language')}</span>
+              <span className={styles.settingDesc}>
+                {isArabic ? 'اللغة الحالية: العربية' : 'Current Language: English'}
+              </span>
+            </div>
+          </div>
+
+          {/* Language Selector Cards */}
+          <div className={styles.languageSelectors}>
+            <button
+              type="button"
+              className={`${styles.langCard} ${isArabic ? styles.activeLang : ''}`}
+              onClick={() => handleLanguageChange('ar')}
+            >
+              <span className={styles.flagIcon}>🇸🇦</span>
+              <span className={styles.langName}>العربية</span>
+            </button>
+
+            <button
+              type="button"
+              className={`${styles.langCard} ${!isArabic ? styles.activeLang : ''}`}
+              onClick={() => handleLanguageChange('en')}
+            >
+              <span className={styles.flagIcon}>🇺🇸</span>
+              <span className={styles.langName}>English</span>
+            </button>
+          </div>
+        </div>
+
         {/* Theme & Display Settings Card */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <div className={styles.cardIcon}>🎨</div>
             <div>
-              <h3 className={styles.cardTitle}>Appearance & Theme</h3>
-              <p className={styles.cardSubtitle}>Choose between Light Mode and Dark Mode displays</p>
+              <h3 className={styles.cardTitle}>{t('settings.appearance_title')}</h3>
+              <p className={styles.cardSubtitle}>{t('settings.appearance_subtitle')}</p>
             </div>
           </div>
 
@@ -38,10 +96,10 @@ export default function SettingsPage() {
           <div className={styles.settingItem}>
             <div className={styles.settingInfo}>
               <span className={styles.settingLabel}>
-                {isDark ? '🌙 Dark Mode Active' : '☀️ Light Mode Active'}
+                {isDark ? t('settings.dark_mode_active') : t('settings.light_mode_active')}
               </span>
               <span className={styles.settingDesc}>
-                Toggle system color palette between Liquid Light and Dark Navy.
+                {t('settings.dark_mode_desc')}
               </span>
             </div>
 
@@ -61,7 +119,7 @@ export default function SettingsPage() {
           {/* Theme Visual Selector */}
           <div style={{ marginTop: '16px' }}>
             <span className={styles.settingLabel} style={{ fontSize: '0.85rem' }}>
-              Quick Theme Selector
+              {t('settings.quick_theme')}
             </span>
             <div className={styles.themePreviews}>
               {/* Light Mode Selector Card */}
@@ -76,7 +134,7 @@ export default function SettingsPage() {
                     <div className={styles.previewLine} style={{ width: '60%' }} />
                   </div>
                 </div>
-                <span className={styles.previewTitle}>☀️ Liquid Light</span>
+                <span className={styles.previewTitle}>☀️ {t('settings.theme_light')}</span>
               </div>
 
               {/* Dark Mode Selector Card */}
@@ -91,7 +149,7 @@ export default function SettingsPage() {
                     <div className={styles.previewLine} style={{ width: '60%', background: '#64748B' }} />
                   </div>
                 </div>
-                <span className={styles.previewTitle}>🌙 Dark Navy</span>
+                <span className={styles.previewTitle}>🌙 {t('settings.theme_dark')}</span>
               </div>
             </div>
           </div>
@@ -102,13 +160,13 @@ export default function SettingsPage() {
       {showSaveToast && (
         <div className={styles.toastBanner}>
           <span>✓</span>
-          <span>Your preference settings have been saved successfully!</span>
+          <span>{t('settings.saved_toast')}</span>
         </div>
       )}
 
       {/* Action Button */}
       <button className={styles.saveBtn} onClick={handleSaveSettings}>
-        Save Preference Settings
+        {t('settings.save_btn')}
       </button>
     </div>
   );
