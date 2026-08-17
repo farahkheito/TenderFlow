@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import LogoutButton from '../../auth/component/LogoutButton';
 import styles from '../dashboard-page/Dashboard.module.css';
 import logo from '../../../assets/logo2.png';
 
@@ -117,16 +118,11 @@ export default function Sidebar({ onLogout, isOpen, onClose }) {
               <span className={styles['user-name']}>Namaa Co.</span>
             </div>
           </div>
-          <button 
+          
+          <LogoutButton 
             className={styles['logout-btn']} 
-            title={t('sidebar.logout')}
-            onClick={onLogout}
-          >
-            <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            <span>{t('sidebar.logout')}</span>
-          </button>
+            onLogout={onLogout} 
+          />
         </div>
       </aside>
     </>

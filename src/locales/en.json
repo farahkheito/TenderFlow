@@ -311,5 +311,11 @@
     "err_password_req": "Password is required to log in.",
     "forgot_password": "Forgot password?",
     "btn_login": "Log In"
+  },
+  "logout_modal": {
+    "title": "Confirm Logout",
+    "message": "Are you sure you want to log out from the Publisher Dashboard?",
+    "cancel": "Cancel & Go Back",
+    "confirm": "Confirm Logout"
   }
 }
