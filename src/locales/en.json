@@ -220,7 +220,8 @@
     "pending_score": "Pending member evaluation",
     "select_prompt": "Please select a committee from the left list to review its structure and referred bids.",
     "alert_success": "Committee formed successfully!"
-  },"committee_decision_modal": {
+  },
+  "committee_decision_modal": {
     "header_title": "🏛️ Committee Chair Decision Report & Automatic Unsealing (COMMITTEE_EVALUATION)",
     "tender_label": "Tender:",
     "unsealed_status": "🔓 Financial envelopes unsealed for qualified bids only",
@@ -241,7 +242,8 @@
     "ph_chair_notes": "Record the consolidated final decision and awarding recommendation...",
     "btn_cancel": "Cancel",
     "btn_approve_submit": "Approve & Document Committee Decision ✍️"
-  },"committee_dashboard": {
+  },
+  "committee_dashboard": {
     "loading_modal": "Loading form...",
     "header_title": "Independent Committee Portal",
     "evaluator_info": "Evaluator: committee@company.com • Role: Chair / Member of Evaluation Committee",
@@ -282,7 +284,8 @@
     "log_eval_saved": "Documented technical evaluation for contractor (Score: {{score}}, Decision: {{decision}}) for tender {{tenderNo}}",
     "log_chair_approved": "Approved consolidated report & unsealed financial bids for qualified offers in tender {{tenderNo}}",
     "log_awarded": "Awarded tender {{tenderNo}} and issued official contract #{{contractId}} to contractor {{contractor}}"
-  },"bid_evaluation_form": {
+  },
+  "bid_evaluation_form": {
     "header_title": "📋 Independent Technical Evaluation Form for Bid",
     "contractor_label": "Contractor:",
     "documents_title": "📑 Attached Technical Documents & Guarantees:",
@@ -301,7 +304,8 @@
     "btn_cancel": "Cancel",
     "btn_submit": "Save & Document Evaluation",
     "err_invalid_score": "Please enter a valid technical score between 0 and 100"
-  },"auth": {
+  },
+  "auth": {
     "login_success": "Login successful, redirecting...",
     "lbl_username": "Username",
     "ph_username": "e.g. mouaz1",

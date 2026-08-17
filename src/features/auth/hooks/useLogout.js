@@ -2,34 +2,25 @@ import { useState } from 'react';
 
 export function useLogout({ onLogoutSuccess } = {}) {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState(null);
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
-    setLogoutError(null);
-
     try {
-      // 1. مسح البيانات والتوكن المحفوظة محلياً
+      // إزالة بيانات الجلسة والمستخدم
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       sessionStorage.clear();
 
-      // 2. مستقبلاً: استدعاء API التسجيل للخروج هنا
-      // await api.post('/auth/logout');
-
+      // استدعاء دالة النجاح للقيام بالتوجيه إلى صفحة تسجيل الدخول
       if (onLogoutSuccess) {
         onLogoutSuccess();
       }
-    } catch (err) {
-      setLogoutError(err.message || 'حدث خطأ أثناء تسجيل الخروج');
+    } catch (error) {
+      console.error('Error during logout:', error);
     } finally {
       setIsLoggingOut(false);
     }
   };
 
-  return {
-    handleLogout,
-    isLoggingOut,
-    logoutError
-  };
+  return { handleLogout, isLoggingOut };
 }

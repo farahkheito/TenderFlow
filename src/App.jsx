@@ -1,5 +1,4 @@
 import React, { useState, Suspense, lazy } from 'react';
-import { useTranslation } from 'react-i18next';
 import { ThemeProvider } from './context/ThemeContext';
 
 // 🚀 Lazy loading pages for optimal initial bundle size
@@ -35,8 +34,6 @@ const PageLoader = () => (
 );
 
 export default function App() {
-  const { t } = useTranslation();
-  
   // Session persistence check from localStorage upon page refresh
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
     return localStorage.getItem('isLoggedIn') === 'true';
@@ -49,8 +46,8 @@ export default function App() {
     setIsLoggedIn(true);
   };
 
-  // Final logout execution passed down to components
-  const handleLogout = () => {
+  // تنفيذ الخروج المباشر وتفريغ الجلسة (لأن LogoutButton يتكفل بنافذة التأكيد المترجمة)
+  const confirmLogout = () => {
     localStorage.clear();
     window.location.hash = '';
     setIsLoggedIn(false);
@@ -61,9 +58,9 @@ export default function App() {
       <Suspense fallback={<PageLoader />}>
         {isLoggedIn ? (
           userRole === 'COMMITTEE' ? (
-            <CommitteeDashboard onLogout={handleLogout} />
+            <CommitteeDashboard onLogout={confirmLogout} />
           ) : (
-            <TendersDashboard onLogout={handleLogout} />
+            <TendersDashboard onLogout={confirmLogout} />
           )
         ) : (
           <LoginPage onLoginSuccess={handleLoginSuccess} />

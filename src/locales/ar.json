@@ -242,7 +242,8 @@
     "ph_chair_notes": "سجل القرار النهائي الموحد للجنة وتوصية الترسية...",
     "btn_cancel": "إلغاء",
     "btn_approve_submit": "اعتماد قرار اللجنة وتوثيقه ✍️"
-  },"committee_dashboard": {
+  },
+  "committee_dashboard": {
     "loading_modal": "جاري تحميل النموذج...",
     "header_title": "منظومة تقييم اللجان المستقلة (Committee Portal)",
     "evaluator_info": "المقيم: committee@company.com • صفة العضوية: رئيس / عضو لجنة الفرز",
@@ -283,7 +284,8 @@
     "log_eval_saved": "توثيق التقييم الفني للمقاول (درجة: {{score}}، قرار: {{decision}}) للمناقصة {{tenderNo}}",
     "log_chair_approved": "اعتماد التقرير الموحد وفك العروض المالية للعروض المؤهلة للمناقصة {{tenderNo}}",
     "log_awarded": "ترسية المناقصة {{tenderNo}} وإصدار العقد الرسمية برقم {{contractId}} للمقاول {{contractor}}"
-  },"bid_evaluation_form": {
+  },
+  "bid_evaluation_form": {
     "header_title": "📋 نموذج التقييم الفني المستقل للعرض",
     "contractor_label": "المقاول:",
     "documents_title": "📑 المستندات الفنية والضمانات المرفقة:",
@@ -302,7 +304,8 @@
     "btn_cancel": "إلغاء",
     "btn_submit": "حفظ وتوثيق التقييم",
     "err_invalid_score": "يرجى إدخال درجة فنية صحيحة بين 0 و 100"
-  },"auth": {
+  },
+  "auth": {
     "login_success": "تم تسجيل الدخول بنجاح، جاري إعادة التوجيه...",
     "lbl_username": "اسم المستخدم",
     "ph_username": "مثال: mouaz1",
@@ -315,7 +318,7 @@
   },
   "logout_modal": {
     "title": "تأكيد تسجيل الخروج",
-    "message": "هل أنت تأكد من رغبتك في تسجيل الخروج من بوابة الناشر؟",
+    "message": "هل أنت أصلًا متأكد من رغبتك في تسجيل الخروج من بوابة الناشر؟",
     "cancel": "إلغاء والعودة",
     "confirm": "تأكيد الخروج"
   }

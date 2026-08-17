@@ -17,7 +17,7 @@ export default function LogoutButton({ onLogout, className }) {
     setShowLogoutConfirm(false);
   };
 
-  // كود النافذة المنفصل للعرض بالمنتصف تماماً فوق كامل التطبيق
+  // محتوى نافذة التأكيد المترجمة والمتموضعة في منتصف الشاشة
   const modalContent = showLogoutConfirm && (
     <div style={{
       position: 'fixed',
@@ -46,10 +46,10 @@ export default function LogoutButton({ onLogout, className }) {
         border: '1px solid #334155'
       }}>
         <h3 style={{ marginTop: 0, fontSize: '1.35rem', fontWeight: 'bold' }}>
-          {t('logout_modal.title')}
+          {t('logout_modal.title', 'تأكيد تسجيل الخروج')}
         </h3>
         <p style={{ color: '#94A3B8', fontSize: '0.95rem', margin: '16px 0 28px 0', lineHeight: '1.6' }}>
-          {t('logout_modal.message')}
+          {t('logout_modal.message', 'هل أنت تأكد من أنك تريد تسجيل الخروج؟')}
         </p>
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <button
@@ -65,7 +65,7 @@ export default function LogoutButton({ onLogout, className }) {
               fontSize: '0.9rem',
               transition: 'background-color 0.2s'
             }}>
-            {t('logout_modal.confirm')}
+            {t('logout_modal.confirm', 'تأكيد الخروج')}
           </button>
           <button
             onClick={cancelLogout}
@@ -80,7 +80,7 @@ export default function LogoutButton({ onLogout, className }) {
               fontSize: '0.9rem',
               transition: 'background-color 0.2s'
             }}>
-            {t('logout_modal.cancel')}
+            {t('logout_modal.cancel', 'إلغاء')}
           </button>
         </div>
       </div>
@@ -91,7 +91,7 @@ export default function LogoutButton({ onLogout, className }) {
     <>
       <button 
         className={className} 
-        title={t('sidebar.logout')}
+        title={t('sidebar.logout', 'تسجيل الخروج')}
         onClick={() => setShowLogoutConfirm(true)}
         disabled={isLoggingOut}
       >
@@ -100,13 +100,13 @@ export default function LogoutButton({ onLogout, className }) {
         </svg>
         <span>
           {isLoggingOut 
-            ? t('auth.logging_out', '...') 
+            ? t('auth.logging_out', 'جاري الخروج...') 
             : t('sidebar.logout', 'تسجيل الخروج')
           }
         </span>
       </button>
 
-      {/* نقل النافذة إلى خارج الـ Sidebar والربط بـ body مباشرة */}
+      {/* إظهار نافذة واحدة فقط مبنية فوق الـ body مباشرة */}
       {showLogoutConfirm && createPortal(modalContent, document.body)}
     </>
   );
