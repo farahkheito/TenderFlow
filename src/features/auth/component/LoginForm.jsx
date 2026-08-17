@@ -20,7 +20,7 @@ const handleButtonClick = (e) => {
 };
 
 export default function LoginForm({ onSuccess }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const {
     username,
     setUsername,
@@ -34,6 +34,12 @@ export default function LoginForm({ onSuccess }) {
     apiError,
     handleSubmit
   } = useLoginForm({ onSuccess });
+
+  // دالة تغيير اللغة المباشرة
+  const changeLanguage = (lang) => {
+    i18n.changeLanguage(lang);
+    document.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  };
 
   return (
     <form className={`${styles.form} ${styles.visible}`} onSubmit={(e) => handleSubmit(e, handleButtonClick)}>
@@ -100,6 +106,25 @@ export default function LoginForm({ onSuccess }) {
       <button type="submit" className={styles['btn-primary']} disabled={isLoading}>
         {!isLoading ? <span>{t('auth.btn_login')}</span> : <div className={styles['btn-spinner']}></div>}
       </button>
+
+      {/* Language Selector Options (عربي / English) */}
+      <div className={styles.langSelectorWrapper}>
+        <button
+          type="button"
+          onClick={() => changeLanguage('ar')}
+          className={`${styles.langOptBtn} ${i18n.language === 'ar' ? styles.langOptActive : ''}`}
+        >
+          العربية
+        </button>
+        <span className={styles.langDivider}>|</span>
+        <button
+          type="button"
+          onClick={() => changeLanguage('en')}
+          className={`${styles.langOptBtn} ${i18n.language === 'en' ? styles.langOptActive : ''}`}
+        >
+          English
+        </button>
+      </div>
     </form>
   );
 }
