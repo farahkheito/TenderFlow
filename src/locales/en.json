@@ -308,7 +308,7 @@
   "auth": {
     "login_success": "Login successful, redirecting...",
     "lbl_username": "Username",
-    "ph_username": "e.g. mouaz1",
+    "ph_username": "e.g. farah",
     "err_username_req": "Please enter your username.",
     "lbl_password": "Password",
     "ph_password": "Your password",

@@ -308,7 +308,7 @@
   "auth": {
     "login_success": "تم تسجيل الدخول بنجاح، جاري إعادة التوجيه...",
     "lbl_username": "اسم المستخدم",
-    "ph_username": "مثال: mouaz1",
+    "ph_username": "مثال: farah",
     "err_username_req": "يرجى إدخال اسم المستخدم.",
     "lbl_password": "كلمة المرور",
     "ph_password": "كلمة المرور الخاصة بك",
