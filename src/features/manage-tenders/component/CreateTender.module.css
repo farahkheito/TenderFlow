@@ -1,5 +1,4 @@
 .wrapper {
-  direction: rtl;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -21,7 +20,8 @@
 }
 
 .titleArea p {
-  font-size: 14.5px bold;
+  font-size: 14.5px;
+  font-weight: 700;
   color: rgba(3, 65, 65, 0.55);
   margin: 0;
 }
@@ -69,7 +69,7 @@
   font-weight: 600;
   color: #0f172a;
   position: relative;
-  padding-right: 12px;
+  padding-left: 12px;
   margin: 0;
   display: flex;
   align-items: center;
@@ -78,7 +78,7 @@
 .sectionTitle::before {
   content: '';
   position: absolute;
-  right: 0;
+  left: 0;
   width: 4px;
   height: 16px;
   background-color: #2dd4bf;
@@ -91,13 +91,7 @@
   gap: 20px;
 }
 
-.fieldGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.fieldGroupFull {
+.fieldGroup, .fieldGroupFull {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -132,42 +126,46 @@
   box-shadow: 0 0 10px rgba(45, 212, 191, 0.25);
 }
 
-.inputDisabled {
+/* English Date Field Styling */
+.englishDateField {
   width: 100%;
   padding: 12px 16px;
-  background: rgba(15, 23, 42, 0.05);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(15, 23, 42, 0.15);
   border-radius: 10px;
-  color: #64748b;
-  cursor: not-allowed;
+  color: #0f172a;
+  outline: none;
   font-size: 14px;
-  font-family: monospace;
+  direction: ltr !important;
+  text-align: left !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   box-sizing: border-box;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.englishDateField:focus {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #2dd4bf;
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.25);
 }
 
 .fileUploadArea {
-  border: 2px dashed rgba(45, 212, 191, 0.35);
-  background: rgba(45, 212, 191, 0.02);
+  border: 2px dashed rgba(45, 212, 191, 0.4);
+  background: rgba(45, 212, 191, 0.03);
   border-radius: 12px;
-  padding: 24px;
-  text-align: center;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-}
-
-.fileUploadText {
-  font-size: 14px;
-  color: #475569;
-  margin: 0;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
 }
 
 .customFileInputWrapper {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
 }
 
 .hiddenFileInput {
@@ -177,28 +175,92 @@
 .customFileInputLabel {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: white;
-  border: 1px solid rgba(45, 212, 191, 0.5);
-  color: #0f766e;
-  border-radius: 8px;
+  gap: 10px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  color: white;
+  border-radius: 10px;
   cursor: pointer;
-  font-size: 13.5px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   transition: all 0.25s ease;
-  box-shadow: 0 2px 6px rgba(45, 212, 191, 0.05);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.15);
 }
 
 .customFileInputLabel:hover {
-  background: rgba(45, 212, 191, 0.05);
-  border-color: #2dd4bf;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.25);
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
 }
 
-.fileNameText {
-  font-size: 12.5px;
-  color: #0f766e;
-  font-weight: 500;
+.attachmentsListContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.attachmentsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.attachmentCard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  padding: 12px 14px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.attachmentMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.attachmentMeta strong {
+  font-size: 13px;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.attachmentBadge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #0d9488;
+  background: #ccfbf1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  width: fit-content;
+}
+
+.removeAttachmentBtn {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: none;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.removeAttachmentBtn:hover {
+  background: #ef4444;
+  color: white;
 }
 
 .actionsContainer {
@@ -252,21 +314,10 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 20px;
   }
 
-  .headerTitle h2 {
-    font-size: 18px;
-  }
-
-  .formContainer {
+  .fileUploadArea {
     padding: 16px;
-    border-radius: 12px;
-  }
-
-  .row {
-    grid-template-columns: 1fr;
-    gap: 14px;
   }
 
   .actionsContainer {
@@ -279,4 +330,3 @@
     justify-content: center;
   }
 }
-
