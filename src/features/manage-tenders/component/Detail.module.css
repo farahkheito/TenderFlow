@@ -1,0 +1,340 @@
+.container {
+  padding: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  direction: rtl;
+  font-family: inherit;
+}
+
+.topHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+
+.topHeaderActions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.backBtn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 4px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.editTenderBtn {
+  background: #f59e0b;
+  color: #ffffff;
+  border: none;
+  padding: 4px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.editTenderBtn:hover {
+  background: #d97706;
+}
+
+.mainTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+/* الشبكة العلوية */
+.topGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+/* الكارت الأبيض العام */
+.card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  margin-bottom: 20px;
+}
+
+.cardHeader {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: right;
+  border-bottom: 1px dashed #e2e8f0;
+  padding-bottom: 10px;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.cardHeaderNoBorder {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.label {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.value {
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.valueHighlight {
+  color: #2563eb;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* الوصف التفصيلي */
+.cardBodyCenter {
+  padding: 10px 0;
+}
+
+.descriptionBox {
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 8px;
+  color: #334155;
+  margin: 0;
+  text-align: right;
+  font-size: 14px;
+}
+
+/* الملحقات والمستندات */
+.attachmentsHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px dashed #e2e8f0;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.addBtn {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.addBtn:hover {
+  background: #1d4ed8;
+}
+
+.attachmentBox {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.attachmentText {
+  text-align: right;
+}
+
+.attachmentName {
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.attachmentType {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.attachmentType span {
+  font-weight: 600;
+}
+
+.actionButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.deleteBtn {
+  background: #fee2e2;
+  color: #ef4444;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.deleteBtn:hover {
+  background: #fca5a5;
+}
+
+.editBtn {
+  background: #e0f2fe;
+  color: #0284c7;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editBtn:hover {
+  background: #bae6fd;
+}
+
+.statusText {
+  color: #64748b;
+  text-align: center;
+  font-size: 14px;
+  margin: 10px 0;
+}
+
+/* 🟢 Modal Popup Styles (تحسين المظهر والأبعاد والتوافق) */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start; /* غيرها من center إلى flex-start */
+  padding-top: 80px; /* هذه هي القيمة التي ستنزل النافذة لتحت البار العلوي */
+  z-index: 1000;
+}
+
+.modalContent {
+  background: #ffffff;
+  padding: 16px 20px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 440px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  direction: rtl;
+  margin: auto;
+}
+
+.modalLarge {
+  max-width: 480px;
+}
+
+.modalContent h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: #0f172a;
+  font-size: 16px;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 8px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 8px;
+  text-align: right;
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.formGroup label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.modalInput {
+  padding: 5px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+textarea.modalInput {
+  resize: vertical;
+  font-family: inherit;
+  min-height: 48px;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.cancelModalBtn {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.saveModalBtn {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 6px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .topGrid {
+    grid-template-columns: 1fr;
+  }
+}

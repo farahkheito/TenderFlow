@@ -52,6 +52,8 @@
     "col_description": "Description",
     "col_value": "Estimated Value",
     "col_duration": "Duration",
+    "col_submission_period": "Submission Period",
+    "date_to": "to",
     "col_status": "Status",
     "status": {
       "draft": "Draft",
@@ -103,6 +105,7 @@
     "btn_publish_now": "Publish Tender Immediately",
     "err_title": "Please enter tender title first.",
     "err_desc": "Please enter full tender description.",
+    "err_desc_min": "Description must be at least 10 characters long.",
     "err_value": "Please enter estimated value.",
     "err_location": "Please enter execution location.",
     "err_start_date": "Please select Start Date.",

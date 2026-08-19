@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { tendersService, TENDER_TYPES, TENDER_CATEGORIES, CURRENCIES } from "../services/tenders.service";
 import styles from "./CreateTender.module.css";
 
 export default function CreateTender({ onAddTender, onCancel }) {
@@ -14,9 +15,11 @@ export default function CreateTender({ onAddTender, onCancel }) {
     submission_start: "",
     submission_deadline: "",
     estimated_value: "",
-    currency: "SAR",
+    currency: "SYP",
     execution_location: "",
   });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [attachments, setAttachments] = useState([]);
   const [currentAttachment, setCurrentAttachment] = useState({
@@ -81,29 +84,58 @@ export default function CreateTender({ onAddTender, onCancel }) {
     setAttachments((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  const formatIsoDate = (dateString, isEndOfDay = false) => {
+    if (!dateString) return "";
+    const timePart = isEndOfDay ? "23:59:59.000Z" : "08:00:00.000Z";
+    return new Date(`${dateString}T${timePart}`).toISOString();
+  };
+
   const handleSubmit = useCallback(
-    (status) => {
-      if (!formData.title.trim()) return alert(t("create_tender.err_title"));
-      if (!formData.description.trim()) return alert(t("create_tender.err_desc"));
-      if (!formData.estimated_value) return alert(t("create_tender.err_value"));
-      if (!formData.execution_location.trim()) return alert(t("create_tender.err_location"));
-      if (!formData.submission_start) return alert(t("create_tender.err_start_date"));
-      if (!formData.submission_deadline) return alert(t("create_tender.err_deadline"));
+    async () => {
+      if (!formData.title.trim()) return alert(t("create_tender.err_title") || "Please enter tender title.");
+      if (!formData.description.trim()) return alert(t("create_tender.err_desc") || "Please enter description.");
+      if (formData.description.trim().length < 10) return alert(t("create_tender.err_desc_min") || "Description must be at least 10 chars.");
+      if (!formData.estimated_value) return alert(t("create_tender.err_value") || "Please enter estimated value.");
+      if (!formData.execution_location.trim()) return alert(t("create_tender.err_location") || "Please enter execution location.");
+      if (!formData.submission_start) return alert(t("create_tender.err_start_date") || "Please select start date.");
+      if (!formData.submission_deadline) return alert(t("create_tender.err_deadline") || "Please select deadline.");
+
+      setIsSubmitting(true);
 
       const tenderPayload = {
         title: formData.title,
         description: formData.description,
         type: formData.type,
         category: formData.category,
-        submission_start: new Date(formData.submission_start).toISOString(),
-        submission_deadline: new Date(formData.submission_deadline).toISOString(),
+        submission_start: formatIsoDate(formData.submission_start, false),
+        submission_deadline: formatIsoDate(formData.submission_deadline, true),
         estimated_value: parseFloat(formData.estimated_value) || 0,
         currency: formData.currency,
         execution_location: formData.execution_location,
-        status: status,
       };
 
-      onAddTender?.(tenderPayload, attachments);
+      try {
+        const result = await tendersService.createTender(tenderPayload);
+
+        if (result.success && result.data) {
+          const tenderId = result.data.id || result.data._id;
+
+          // 🚀 رفع المرفقات المضافة إن وجدت بعد نجاح الإنشاء
+          if (attachments.length > 0 && tenderId) {
+            for (const item of attachments) {
+              await tendersService.addAttachment(tenderId, item);
+            }
+          }
+
+          onAddTender?.(result.data, attachments);
+        } else {
+          alert(result.message || "Failed to create tender.");
+        }
+      } catch {
+        alert("An unexpected error occurred. Please try again.");
+      } finally {
+        setIsSubmitting(false);
+      }
     },
     [formData, attachments, onAddTender, t]
   );
@@ -150,8 +182,11 @@ export default function CreateTender({ onAddTender, onCancel }) {
                 onChange={handleChange}
                 className={styles.selectField}
               >
-                <option value="PUBLIC">{t("create_tender.opt_type_public")}</option>
-                <option value="PRIVATE">{t("create_tender.opt_type_private")}</option>
+                {TENDER_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {t(`create_tender.opt_type_${type.toLowerCase()}`, type)}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -164,9 +199,11 @@ export default function CreateTender({ onAddTender, onCancel }) {
                 onChange={handleChange}
                 className={styles.selectField}
               >
-                <option value="CONSTRUCTION">{t("create_tender.opt_cat_construction")}</option>
-                <option value="SOFTWARE">{t("create_tender.opt_cat_software")}</option>
-                <option value="SUPPLIES">{t("create_tender.opt_cat_supplies")}</option>
+                {TENDER_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {t(`create_tender.opt_cat_${category.toLowerCase()}`, category)}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -214,9 +251,11 @@ export default function CreateTender({ onAddTender, onCancel }) {
                 onChange={handleChange}
                 className={styles.selectField}
               >
-                <option value="SAR">{t("create_tender.opt_curr_sar")}</option>
-                <option value="USD">{t("create_tender.opt_curr_usd")}</option>
-                <option value="SYP">{t("create_tender.opt_curr_syp")}</option>
+                {CURRENCIES.map((currency) => (
+                  <option key={currency} value={currency}>
+                    {t(`create_tender.opt_curr_${currency.toLowerCase()}`, currency)}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -236,7 +275,6 @@ export default function CreateTender({ onAddTender, onCancel }) {
           </div>
 
           <div className={styles.row}>
-            {/* Start Date */}
             <div className={styles.fieldGroup}>
               <label htmlFor="submission_start">{t("create_tender.lbl_start_date")}</label>
               <input
@@ -250,7 +288,6 @@ export default function CreateTender({ onAddTender, onCancel }) {
               />
             </div>
 
-            {/* Submission Deadline */}
             <div className={styles.fieldGroup}>
               <label htmlFor="submission_deadline">{t("create_tender.lbl_deadline")}</label>
               <input
@@ -354,11 +391,15 @@ export default function CreateTender({ onAddTender, onCancel }) {
 
         {/* Actions */}
         <div className={styles.actionsContainer}>
-          <button type="button" onClick={() => handleSubmit("DRAFT")} className={styles.draftBtn}>
-            {t("create_tender.btn_save_draft")}
-          </button>
-          <button type="button" onClick={() => handleSubmit("PUBLISHED")} className={styles.publishBtn}>
-            {t("create_tender.btn_publish_now")}
+          <button 
+            type="button" 
+            onClick={handleSubmit} 
+            className={styles.publishBtn}
+            disabled={isSubmitting}
+          >
+            {isSubmitting 
+              ? (t("create_tender.btn_saving", "جاري الحفظ...") || "جاري الحفظ...") 
+              : (t("create_tender.btn_save_draft", "حفظ كمسودة") || "حفظ كمسودة")}
           </button>
         </div>
       </div>

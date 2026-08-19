@@ -20,8 +20,10 @@ export default function TopHeader({ onNavigate, currentView, onLogout, onToggleM
 
   useEffect(() => {
     tendersService.getOrgDetails()
-      .then((data) => {
-        setOrgDetails(data);
+      .then((result) => {
+        if (result.success) {
+          setOrgDetails(result.data);
+        }
         setLoading(false);
       })
       .catch((err) => {

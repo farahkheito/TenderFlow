@@ -1,16 +1,10 @@
 import axios from 'axios';
 
-// الرابط الأساسي للباك إند
-const BASE_URL = 'https://unprotractive-hyperpyretic-zonia.ngrok-free.dev';
-
-// إنشاء إنستانس مخصص من Axios مع إعدادات الـ Headers
 const apiClient = axios.create({
-  baseURL: BASE_URL,
-  timeout: 10000, // إلغاء الطلب تلقائياً بعد 10 ثوانٍ في حال عدم استجابة السيرفر
+  timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
-    'ngrok-skip-browser-warning': 'true', // لتجاوز صفحة تحذير ngrok
   },
 });
 
@@ -34,10 +28,20 @@ export const authService = {
 
       const data = response.data;
 
+      const extractedToken = 
+      data?.token || 
+      data?.access_token || 
+      data?.accessToken || 
+      data?.jwt ||
+      data?.data?.token || 
+      data?.data?.access_token;
       // حفظ التوكين في المتصفح لاستخدامه في الطلبات اللاحقة
-      if (data.token || data.access_token) {
-        localStorage.setItem('authToken', data.token || data.access_token);
-      }
+     if (extractedToken) {
+      localStorage.setItem('authToken', extractedToken);
+      console.log('✅ Token saved successfully:', extractedToken);
+    } else {
+      console.warn('⚠️ Login succeeded but NO token was found in response:', data);
+    }
 
       return {
         success: true,
