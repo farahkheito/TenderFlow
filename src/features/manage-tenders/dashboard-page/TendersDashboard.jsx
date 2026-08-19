@@ -10,7 +10,7 @@ const ReceivedBids = lazy(() => import('../component/ReceivedBids'));
 const CommitteesEvaluation = lazy(() => import('../component/CommitteesEvaluation'));
 const CompanyProfile = lazy(() => import('../component/CompanyProfile'));
 const SettingsPage = lazy(() => import('../component/SettingsPage'));
-const Detail = lazy(() => import('../component/Detail')); // 👈 استدعاء صفحة التفاصيل
+const Detail = lazy(() => import('../component/Detail'));
 
 const getBadgeClass = (status) => {
   const s = String(status || '').toUpperCase();
@@ -70,29 +70,19 @@ export default function TendersDashboard({ onLogout }) {
     setMobileSidebarOpen(false);
   }, []);
 
+  const fetchTenders = useCallback(async () => {
+    setLoading(true);
+    const result = await tendersService.getAllTenders();
+    if (result.success) {
+      setTenders(result.data || []);
+    }
+    setLoading(false);
+  }, []);
+
   useEffect(() => {
-    let isMounted = true;
-
-    tendersService.getAllTenders()
-      .then((result) => {
-        if (isMounted && result.success) {
-          setTenders(result.data || []);
-        }
-        if (isMounted) setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Error fetching tenders:", err);
-        if (isMounted) setLoading(false);
-      });
-
-    tendersService.getOrgDetails()
-      .then((result) => {
-        if (isMounted && result.success) {
-          setOrgDetails(result.data);
-        }
-      });
-
-    return () => { isMounted = false; };
+    tendersService.getOrgDetails().then((result) => {
+      if (result.success) setOrgDetails(result.data);
+    });
   }, []);
 
   useEffect(() => {
@@ -103,14 +93,20 @@ export default function TendersDashboard({ onLogout }) {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
+  useEffect(() => {
+    if (currentView === '#dashboard' || currentView === '' || currentView === '#') {
+      fetchTenders();
+    }
+  }, [currentView, fetchTenders]);
+
   const stats = useMemo(() => {
     return tenders.reduce((acc, current) => {
-      const statusLower = String(current?.status ?? '').toUpperCase();
-      if (acc[statusLower] !== undefined) {
-        acc[statusLower] += 1;
+      const s = String(current?.status ?? '').toUpperCase();
+      if (acc[s] !== undefined) {
+        acc[s] += 1;
       }
       return acc;
-    }, { draft: 0, published: 0, evaluating: 0, awarded: 0 });
+    }, { DRAFT: 0, PUBLISHED: 0, EVALUATING: 0, AWARDED: 0 });
   }, [tenders]);
 
   const filteredTenders = useMemo(() => {
@@ -123,17 +119,13 @@ export default function TendersDashboard({ onLogout }) {
     );
   }, [searchTerm, tenders]);
 
-  const handleAddTender = useCallback((newTender) => {
-    if (newTender && typeof newTender === 'object') {
-      setTenders((prev) => [newTender, ...prev]);
+  const handleAddTender = useCallback(async (newTender) => {
+    if (newTender) {
+      setTenders(prev => [newTender, ...prev]);
     }
-    tendersService.getAllTenders().then((result) => {
-      if (result.success && Array.isArray(result.data) && result.data.length > 0) {
-        setTenders(result.data);
-      }
-    });
+    await fetchTenders();
     window.location.hash = '#dashboard';
-  }, []);
+  }, [fetchTenders]);
 
   const handleCancelCreate = useCallback(() => {
     window.location.hash = '#dashboard';
@@ -154,8 +146,12 @@ export default function TendersDashboard({ onLogout }) {
   }, []);
 
   const handleViewDetails = (tender) => {
-    setSelectedTender(tender);
-    localStorage.setItem('selectedTender', JSON.stringify(tender));
+    const normalizedTender = {
+      ...tender,
+      id: tender.id || tender._id || tender.tender_id
+    };
+    setSelectedTender(normalizedTender);
+    localStorage.setItem('selectedTender', JSON.stringify(normalizedTender));
     window.location.hash = '#detail';
   };
 
@@ -191,6 +187,7 @@ export default function TendersDashboard({ onLogout }) {
               <Detail
                 tender={selectedTender}
                 onBack={() => { window.location.hash = '#dashboard'; }}
+                onDataChange={fetchTenders}
               />
             ) : currentView === '#new-tender' ? (
               <CreateTender
@@ -212,25 +209,25 @@ export default function TendersDashboard({ onLogout }) {
                   <div className={`${styles['stat-card']} ${styles['stat-draft']}`}>
                     <div className={styles['stat-content']}>
                       <span className={styles['stat-label']}>{t('dashboard.draft_tenders')}</span>
-                      <span className={styles['stat-value']}>{stats.draft}</span>
+                      <span className={styles['stat-value']}>{stats.DRAFT}</span>
                     </div>
                   </div>
                   <div className={`${styles['stat-card']} ${styles['stat-published']}`}>
                     <div className={styles['stat-content']}>
                       <span className={styles['stat-label']}>{t('dashboard.published_tenders')}</span>
-                      <span className={styles['stat-value']}>{stats.published}</span>
+                      <span className={styles['stat-value']}>{stats.PUBLISHED}</span>
                     </div>
                   </div>
                   <div className={`${styles['stat-card']} ${styles['stat-evaluating']}`}>
                     <div className={styles['stat-content']}>
                       <span className={styles['stat-label']}>{t('dashboard.under_evaluation')}</span>
-                      <span className={styles['stat-value']}>{stats.evaluating}</span>
+                      <span className={styles['stat-value']}>{stats.EVALUATING}</span>
                     </div>
                   </div>
                   <div className={`${styles['stat-card']} ${styles['stat-awarded']}`}>
                     <div className={styles['stat-content']}>
                       <span className={styles['stat-label']}>{t('dashboard.awarded_tenders')}</span>
-                      <span className={styles['stat-value']}>{stats.awarded}</span>
+                      <span className={styles['stat-value']}>{stats.AWARDED}</span>
                     </div>
                   </div>
                 </section>
@@ -272,44 +269,47 @@ export default function TendersDashboard({ onLogout }) {
                           </tr>
                         </thead>
                         <tbody>
-                          {filteredTenders.map((tender, index) => (
-                            <tr key={tender.id || index}>
-                              <td title={tender.title}>{tender.title}</td>
-                              <td>{tender.execution_location || '-'}</td>
-                              <td>
-                                <span className={styles['value-badge']}>
-                                  {formatValue(tender.estimated_value)}
-                                </span>{' '}
-                                <span className={styles.currency}>{tender.currency}</span>
-                              </td>
-                              <td>
-                                {formatDate(tender.submission_start)}
-                                <br /> إلى <br />
-                                {formatDate(tender.submission_deadline)}
-                              </td>
-                              <td>
-                                <span className={`${styles.badge} ${getBadgeClass(tender.status)}`}>
-                                  {getStatusText(tender.status)}
-                                </span>
-                              </td>
-                              <td>
-                                <button
-                                  style={{
-                                    padding: '6px 12px',
-                                    borderRadius: '6px',
-                                    border: '1px solid #3b82f6',
-                                    background: '#eff6ff',
-                                    color: '#1d4ed8',
-                                    cursor: 'pointer',
-                                    fontWeight: '500'
-                                  }}
-                                  onClick={() => handleViewDetails(tender)}
-                                >
-                                  التفاصيل
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
+                          {filteredTenders.map((tender, index) => {
+                            const tenderKey = tender.id || tender._id || tender.tender_id || `tender-${index}`;
+                            return (
+                              <tr key={tenderKey}>
+                                <td title={tender.title}>{tender.title}</td>
+                                <td>{tender.execution_location || '-'}</td>
+                                <td>
+                                  <span className={styles['value-badge']}>
+                                    {formatValue(tender.estimated_value)}
+                                  </span>{' '}
+                                  <span className={styles.currency}>{tender.currency}</span>
+                                </td>
+                                <td>
+                                  {formatDate(tender.submission_start)}
+                                  <br /> إلى <br />
+                                  {formatDate(tender.submission_deadline)}
+                                </td>
+                                <td>
+                                  <span className={`${styles.badge} ${getBadgeClass(tender.status)}`}>
+                                    {getStatusText(tender.status)}
+                                  </span>
+                                </td>
+                                <td>
+                                  <button
+                                    style={{
+                                      padding: '6px 12px',
+                                      borderRadius: '6px',
+                                      border: '1px solid #3b82f6',
+                                      background: '#eff6ff',
+                                      color: '#1d4ed8',
+                                      cursor: 'pointer',
+                                      fontWeight: '500'
+                                    }}
+                                    onClick={() => handleViewDetails(tender)}
+                                  >
+                                    التفاصيل
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>

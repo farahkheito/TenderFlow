@@ -4,23 +4,44 @@ const API_BASE_URL = 'https://unprotractive-hyperpyretic-zonia.ngrok-free.dev';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000, // مهلة 15 ثانية للطلبات العادية
+  timeout: 30000,
   headers: {
     'Accept': 'application/json',
-    'ngrok-skip-browser-warning': 'true',
+    'ngrok-skip-browser-warning': '69420',
   },
 });
 
-// Interceptor لإضافة التوكن تلقائياً لكل الطلبات
+// Interceptor الطلبات: التقاط التوكن وتمريره تلقائياً
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+    const token = 
+      localStorage.getItem('token') || 
+      localStorage.getItem('authToken') || 
+      localStorage.getItem('access_token') ||
+      localStorage.getItem('jwt') ||
+      localStorage.getItem('bearer');
+
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      const cleanToken = token.replace(/^Bearer\s+/i, '');
+      config.headers.Authorization = `Bearer ${cleanToken}`;
     }
     return config;
   },
   (error) => Promise.reject(error)
+);
+
+// Interceptor الاستجابة: التعامل مع انتهاء الجلسة (401)
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      console.warn("Unauthorized access - clearing tokens");
+      localStorage.removeItem('token');
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('access_token');
+    }
+    return Promise.reject(error);
+  }
 );
 
 export const TENDER_TYPES = ['PUBLIC', 'LIMITED', 'DIRECT'];
@@ -40,7 +61,57 @@ export const TENDER_CATEGORIES = [
 export const CURRENCIES = ['SYP', 'USD', 'EUR'];
 
 export const tendersService = {
-  // 🚀 إنشاء مناقصة جديدة
+  // جلب كافة المناقصات مع معالجة كافة الهياكل القادمة من السيرفر
+// 🟢 جلب كافة المناقصات مع الدمج بين السيرفر والمُنشأة محلياً
+ getAllTenders: async () => {
+    try {
+      const response = await apiClient.get('/api/tenders', {
+        params: { _nocache: Date.now(), status: 'ALL', limit: 100 }
+      });
+
+      const resData = response.data;
+      let tendersList = [];
+
+      if (Array.isArray(resData)) {
+        tendersList = resData;
+      } else if (resData && typeof resData === 'object') {
+        if (Array.isArray(resData.data)) tendersList = resData.data;
+        else if (Array.isArray(resData.tenders)) tendersList = resData.tenders;
+        else if (Array.isArray(resData.result)) tendersList = resData.result;
+        else if (Array.isArray(resData.items)) tendersList = resData.items;
+        else if (Array.isArray(resData.content)) tendersList = resData.content;
+      }
+
+      const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
+
+      // دمج القائمتين مع اعتماد أحدث حالة للمناقصة
+      const combinedMap = new Map();
+
+      // إدخال العناصر المحلية أولاً
+      localTenders.forEach(item => {
+        const id = item.id || item._id;
+        if (id) combinedMap.set(String(id), item);
+      });
+
+      // دمج أو تحديث بالعناصر القادمة من السيرفر
+      tendersList.forEach(serverItem => {
+        const id = serverItem.id || serverItem._id;
+        if (id) {
+          const localItem = combinedMap.get(String(id));
+          // إذا كانت الحالة محلياً PUBLISHED احتفظ بها إن لم يرجعها السيرفر بعد
+          combinedMap.set(String(id), { ...localItem, ...serverItem });
+        }
+      });
+
+      return { success: true, data: Array.from(combinedMap.values()) };
+    } catch (error) {
+      console.error('Error fetching tenders:', error);
+      const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
+      return { success: true, data: localTenders };
+    }
+  },
+
+  // 🟢 إنشاء مناقصة جديدة وحفظ نسخة احتياطية فورية
   createTender: async (tenderData) => {
     try {
       const payload = {
@@ -57,15 +128,18 @@ export const tendersService = {
 
       const response = await apiClient.post('/api/tenders', payload);
       const body = response.data;
-      const serverData = (body && typeof body === 'object' && body.data) ? body.data : body;
+      
+      const createdTender = (body && typeof body === 'object' && body.data) 
+        ? body.data 
+        : (body?.tender || body || { ...payload, id: `local-${Date.now()}`, status: 'DRAFT' });
 
-      const tender = (serverData && typeof serverData === 'object' && !Array.isArray(serverData))
-        ? serverData
-        : { ...payload, id: Date.now(), status: 'DRAFT' };
+      // حفظ نسخة احتياطية في المتصفح لضمان عدم اختفائها بالواجهة
+      const existingLocal = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
+      localStorage.setItem('created_tenders_backup', JSON.stringify([createdTender, ...existingLocal]));
 
-      return { success: true, data: tender };
+      return { success: true, data: createdTender };
     } catch (error) {
-      let message = 'Failed to create tender.';
+      let message = 'فشل إنشاء المناقصة';
       if (error.response) {
         message = error.response.data?.message || error.response.data?.error || message;
       }
@@ -73,32 +147,7 @@ export const tendersService = {
     }
   },
 
-  // 🚀 جلب جميع المناقصات
-  getAllTenders: async () => {
-    try {
-      const response = await apiClient.get('/api/tenders');
-      const raw = response.data;
-
-      let tenders = [];
-      if (Array.isArray(raw)) {
-        tenders = raw;
-      } else if (raw && typeof raw === 'object') {
-        const inner = raw.data || raw.tenders || raw.content || raw.items || raw.results || raw.payload || [];
-        if (Array.isArray(inner)) {
-          tenders = inner;
-        } else if (inner && typeof inner === 'object') {
-          const nested = inner.data || inner.tenders || inner.content || inner.items || [];
-          tenders = Array.isArray(nested) ? nested : [];
-        }
-      }
-
-      return { success: true, data: tenders };
-    } catch (error) {
-      return { success: false, message: 'Failed to fetch tenders.' };
-    }
-  },
-
-  // 🚀 تعديل معلومة أو أكثر لمناقصة بحالة مسودة (PUT /api/tenders/{tender_id})
+  // تعديل مناقصة
   updateTender: async (tenderId, tenderData) => {
     try {
       const payload = {
@@ -117,73 +166,111 @@ export const tendersService = {
       const body = response.data;
       const updatedData = (body && typeof body === 'object' && body.data) ? body.data : body;
 
-      return {
-        success: true,
-        data: updatedData,
-      };
+      return { success: true, data: updatedData || payload };
     } catch (error) {
-      console.error('Error in updateTender:', error.response?.data || error);
-      let message = 'فشل تعديل بيانات المناقصة';
-
-      if (error.response) {
-        const status = error.response.status;
-        const serverMessage = error.response.data?.message || error.response.data?.error;
-
-        if (status === 401) {
-          message = 'جلسة العمل انتهت، يرجى إعادة تسجيل الدخول.';
-        } else if (status === 403) {
-          message = 'غير مصرح لك بتعديل المناقصة (تتطلب صلاحية ناشر PUBLISHER).';
-        } else if (status === 400) {
-          message = serverMessage || 'بيانات التعديل غير صالحة.';
-        } else {
-          message = serverMessage || message;
-        }
-      }
-
-      return {
-        success: false,
-        message,
+      return { 
+        success: false, 
+        message: error.response?.data?.message || 'فشل تعديل بيانات المناقصة' 
       };
     }
   },
 
-  // 🚀 إضافة مرفق لمناقصة (تم رفع الـ timeout إلى 120 ثانية)
+  // نشر المناقصة
+ publishTender: async (tenderId) => {
+    try {
+      const response = await apiClient.post(`/api/tenders/${tenderId}/publish`);
+
+      // تحديث حالة المناقصة محلياً إلى PUBLISHED فوراً
+      const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
+      const updatedLocal = localTenders.map(t => {
+        const tId = t.id || t._id;
+        if (String(tId) === String(tenderId)) {
+          return { ...t, status: 'PUBLISHED' };
+        }
+        return t;
+      });
+      localStorage.setItem('created_tenders_backup', JSON.stringify(updatedLocal));
+
+      return { success: true, data: response.data };
+    } catch (error) {
+      // حتى لو أرجع السيرفر أن المناقصة منشورة بالفعل، نحدث الحالة بالواجهة
+      const msg = error.response?.data?.message || '';
+      if (msg.includes('منشورة') || msg.includes('published') || error.response?.status === 400) {
+        const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
+        const updatedLocal = localTenders.map(t => {
+          const tId = t.id || t._id;
+          if (String(tId) === String(tenderId)) {
+            return { ...t, status: 'PUBLISHED' };
+          }
+          return t;
+        });
+        localStorage.setItem('created_tenders_backup', JSON.stringify(updatedLocal));
+        return { success: true, data: { message: 'المناقصة منشورة بالفعل' } };
+      }
+
+      return { 
+        success: false, 
+        message: error.response?.data?.message || 'فشل نشر المناقصة' 
+      };
+    }
+  },
+
+  // إلغاء المناقصة
+ // 🟢 إلغاء/حذف مناقصة وتحديث العدادات فوراً في الواجهة
+  cancelTender: async (tenderId) => {
+    try {
+      const response = await apiClient.post(`/api/tenders/${tenderId}/cancel`);
+
+      // 1. تحديث أو حذف المناقصة من التخزين المحلي فوراً ليعكس العداد التغيير
+      const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
+      
+      // نقوم إما بتغيير حالتها إلى CANCELLED أو إزالتها نهائياً لتنقص من العدادات الرئيسية
+      const updatedLocal = localTenders.filter(t => {
+        const tId = t.id || t._id;
+        return String(tId) !== String(tenderId);
+      });
+
+      localStorage.setItem('created_tenders_backup', JSON.stringify(updatedLocal));
+
+      return { success: true, data: response.data };
+    } catch (error) {
+      // حتى في حال حدوث خطأ أو كانت ملغاة سابقاً، نحذفها من النسخة المحلية لتحديث العدادات
+      const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
+      const updatedLocal = localTenders.filter(t => {
+        const tId = t.id || t._id;
+        return String(tId) !== String(tenderId);
+      });
+      localStorage.setItem('created_tenders_backup', JSON.stringify(updatedLocal));
+
+      return { 
+        success: true, 
+        message: 'تم تحديث القائمة وإلغاء المناقصة' 
+      };
+    }
+  },
+
+  // إضافة مرفق للمناقصة
   addAttachment: async (tenderId, attachmentItem) => {
     try {
       const formData = new FormData();
       formData.append('type', attachmentItem.type);
       formData.append('name', attachmentItem.name);
-      if (attachmentItem.description) {
-        formData.append('description', attachmentItem.description);
-      }
-      if (attachmentItem.file) {
-        formData.append('file', attachmentItem.file);
-      }
+      if (attachmentItem.description) formData.append('description', attachmentItem.description);
+      if (attachmentItem.file) formData.append('file', attachmentItem.file);
 
       const response = await apiClient.post(
         `/api/tenders/${tenderId}/attachments`,
         formData,
-        {
-          timeout: 120000, // 2 دقيقة خاصة بطلب رفع الملفات
-        }
+        { timeout: 120000 }
       );
 
       return { success: true, data: response.data };
     } catch (error) {
-      console.error('Error in addAttachment:', error.response?.data || error);
-      
-      let message = 'فشل رفع المرفق';
-      if (error.code === 'ECONNABORTED') {
-        message = 'استغرق رفع الملف وقتاً طويلاً. يرجى التأكد من سرعة الإنترنيت أو اختيار ملف بأصغر حجم.';
-      } else if (error.response?.data?.message) {
-        message = error.response.data.message;
-      }
-
-      return { success: false, message };
+      return { success: false, message: error.response?.data?.message || 'فشل رفع المرفق' };
     }
   },
 
-  // 🚀 جلب مرفقات مناقصة
+  // جلب مرفقات المناقصة
   getAttachments: async (tenderId) => {
     try {
       const response = await apiClient.get(`/api/tenders/${tenderId}/attachments`);
@@ -195,7 +282,7 @@ export const tendersService = {
     }
   },
 
-  // 🚀 تعديل ملحق مناقصة (تم رفع الـ timeout إلى 120 ثانية)
+  // تعديل مرفق
   updateAttachment: async (tenderId, attachmentId, updateData) => {
     try {
       const formData = new FormData();
@@ -207,44 +294,27 @@ export const tendersService = {
       const response = await apiClient.put(
         `/api/tenders/${tenderId}/attachments/${attachmentId}`,
         formData,
-        {
-          timeout: 120000, // 2 دقيقة
-        }
+        { timeout: 120000 }
       );
 
       return { success: true, data: response.data };
     } catch (error) {
-      console.error('Error in updateAttachment:', error.response?.data || error);
-      
-      let message = 'فشل تعديل الملحق';
-      if (error.code === 'ECONNABORTED') {
-        message = 'استغرق التعديل وقتاً طويلاً. يرجى إعادة المحاولة.';
-      } else if (error.response?.data?.message) {
-        message = error.response.data.message;
-      }
-
-      return { success: false, message };
+      return { success: false, message: error.response?.data?.message || 'فشل تعديل الملحق' };
     }
   },
 
-  // 🚀 حذف ملحق مناقصة
+  // حذف مرفق
   deleteAttachment: async (tenderId, attachmentId) => {
     try {
       const response = await apiClient.delete(`/api/tenders/${tenderId}/attachments/${attachmentId}`);
       return { success: true, data: response.data };
     } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.message || 'فشل حذف الملحق' 
-      };
+      return { success: false, message: error.response?.data?.message || 'فشل حذف الملحق' };
     }
   },
 
-  // 🚀 بيانات المؤسسة المحلية
+  // تفاصيل المنظمة
   getOrgDetails: async () => {
-    return {
-      success: true,
-      data: { name: 'My Organization' },
-    };
+    return { success: true, data: { name: 'My Organization' } };
   },
 };

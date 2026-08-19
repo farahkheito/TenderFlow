@@ -3,11 +3,22 @@ import { useTranslation } from 'react-i18next';
 import { tendersService, TENDER_TYPES, TENDER_CATEGORIES, CURRENCIES } from '../services/tenders.service';
 import styles from './Detail.module.css';
 
-export default function Detail({ tender, onBack }) {
+export default function Detail({ tender, onBack, onDataChange }) {
   const { t } = useTranslation();
   const [data, setData] = useState(tender || null);
   const [serverAttachments, setServerAttachments] = useState([]);
   const [loadingAttachments, setLoadingAttachments] = useState(false);
+
+  // حالات أزرار النشر والإلغاء والإجراءات
+  const [actionLoading, setActionLoading] = useState(false);
+
+  // حالات نافذة تأكيد الإجراءات (Publish / Cancel)
+  const [confirmModal, setConfirmModal] = useState({
+    isOpen: false,
+    type: null, // 'PUBLISH' أو 'CANCEL'
+    title: '',
+    message: '',
+  });
 
   // حالات نافذة تعديل بيانات المناقصة
   const [showTenderEditModal, setShowTenderEditModal] = useState(false);
@@ -45,6 +56,18 @@ export default function Detail({ tender, onBack }) {
     setLoadingAttachments(false);
   }, []);
 
+  // دالة لإعادة جلب بيانات المناقصة وتحديث العرض
+  const refreshTenderData = useCallback(async (tenderId) => {
+    const res = await tendersService.getAllTenders();
+    if (res.success) {
+      const found = res.data.find((t) => String(t.id || t._id) === String(tenderId));
+      if (found) {
+        setData(found);
+        localStorage.setItem('selectedTender', JSON.stringify(found));
+      }
+    }
+  }, []);
+
   useEffect(() => {
     let currentTender = tender;
     if (!currentTender) {
@@ -64,6 +87,54 @@ export default function Detail({ tender, onBack }) {
       fetchAttachments(id);
     }
   }, [tender, fetchAttachments]);
+
+  // --- معالجة فتح وإغلاق نوافذ تأكيد النشر والإلغاء ---
+  const handleOpenConfirmModal = (type) => {
+    if (type === 'PUBLISH') {
+      setConfirmModal({
+        isOpen: true,
+        type: 'PUBLISH',
+        title: 'تأكيد نشر المناقصة',
+        message: 'هل أنت متأكد من نشر هذه المناقصة؟ ستصبح متاحة للموردين المتقدمين ولا يمكن إعادتها إلى مسودة.',
+      });
+    } else if (type === 'CANCEL') {
+      setConfirmModal({
+        isOpen: true,
+        type: 'CANCEL',
+        title: 'تأكيد إلغاء المناقصة',
+        message: 'هل أنت متأكد من إلغاء هذه المناقصة؟ سيتم تغيير حالتها إلى ملغاة ولا يمكن التراجع عن هذا الإجراء.',
+      });
+    }
+  };
+
+  const handleCloseConfirmModal = () => {
+    setConfirmModal({ isOpen: false, type: null, title: '', message: '' });
+  };
+
+  // تنفيذ عملية النشر أو الإلغاء
+  const handleExecuteStatusAction = async () => {
+    if (!data) return;
+    const tenderId = data.id || data._id;
+    setActionLoading(true);
+
+    let res;
+    if (confirmModal.type === 'PUBLISH') {
+      res = await tendersService.publishTender(tenderId);
+    } else if (confirmModal.type === 'CANCEL') {
+      res = await tendersService.cancelTender(tenderId);
+    }
+
+    setActionLoading(false);
+    handleCloseConfirmModal();
+
+    if (res && res.success) {
+      alert(confirmModal.type === 'PUBLISH' ? "تم نشر المناقصة بنجاح" : "تم إلغاء المناقصة بنجاح");
+      refreshTenderData(tenderId);
+      if (onDataChange) onDataChange();
+    } else {
+      alert(res?.message || "فشل تنفيذ الطلب");
+    }
+  };
 
   // --- معالجة فتح وإغلاق تعديل المناقصة ---
   const handleOpenTenderEditModal = () => {
@@ -94,6 +165,7 @@ export default function Detail({ tender, onBack }) {
       setData(res.data);
       localStorage.setItem('selectedTender', JSON.stringify(res.data));
       setShowTenderEditModal(false);
+      if (onDataChange) onDataChange();
     } else {
       alert(res.message || "فشل تعديل المناقصة");
     }
@@ -201,21 +273,12 @@ export default function Detail({ tender, onBack }) {
   }
 
   const isDraft = data.status === 'DRAFT' || !data.status;
+  const isNotCancelled = data.status !== 'CANCELLED';
 
   return (
     <div className={styles.container}>
       {/* الهيدر العلوي */}
       <div className={styles.topHeader}>
-        <div className={styles.topHeaderActions}>
-          <button className={styles.backBtn} onClick={onBack}>
-            ← {t('create_tender.cancel_return', 'إلغاء والعودة')}
-          </button>
-          {isDraft && (
-            <button className={styles.editTenderBtn} onClick={handleOpenTenderEditModal}>
-              ✏️ تعديل المناقصة
-            </button>
-          )}
-        </div>
         <h1 className={styles.mainTitle}>{data.title}</h1>
       </div>
 
@@ -246,6 +309,10 @@ export default function Detail({ tender, onBack }) {
         <div className={styles.card}>
           <h3 className={styles.cardHeader}>معلومات اساسية</h3>
           <div className={styles.cardBody}>
+            <div className={styles.row}>
+              <span className={styles.value}>{data.status || 'DRAFT'}</span>
+              <span className={styles.label}>الحالة:</span>
+            </div>
             <div className={styles.row}>
               <span className={styles.value}>{data.type || '-'}</span>
               <span className={styles.label}>النوع:</span>
@@ -320,6 +387,75 @@ export default function Detail({ tender, onBack }) {
           )}
         </div>
       </div>
+
+      {/* 🟢 قسم الأزرار المجمع أسفل الشاشة */}
+      <div className={styles.bottomActionsContainer}>
+        {/* زر نشر المناقصة (يظهر في حالة المسودة فقط) */}
+        {isDraft && (
+          <button
+            className={styles.publishTenderBtn}
+            onClick={() => handleOpenConfirmModal('PUBLISH')}
+            disabled={actionLoading}
+          >
+            🚀 نشر المناقصة
+          </button>
+        )}
+
+        {/* زر تعديل المناقصة */}
+        {isDraft && (
+          <button className={styles.editTenderBtn} onClick={handleOpenTenderEditModal}>
+            ✏️ تعديل المناقصة
+          </button>
+        )}
+
+        {/* زر إلغاء المناقصة (يظهر طالما لم تلغَ بعد) */}
+        {isNotCancelled && (
+          <button
+            className={styles.cancelTenderBtn}
+            onClick={() => handleOpenConfirmModal('CANCEL')}
+            disabled={actionLoading}
+          >
+            🚫 إلغاء المناقصة
+          </button>
+        )}
+
+        {/* زر العودة */}
+        <button className={styles.backBtn} onClick={onBack}>
+          ← {t('create_tender.cancel_return', 'إلغاء والعودة')}
+        </button>
+      </div>
+
+      {/* 🟢 Modal تأكيد الإجراءات (نشر / إلغاء) */}
+      {confirmModal.isOpen && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.confirmModalContent}>
+            <h3>{confirmModal.title}</h3>
+            <p>{confirmModal.message}</p>
+            <div className={styles.modalActions}>
+              <button
+                type="button"
+                className={
+                  confirmModal.type === 'CANCEL'
+                    ? styles.dangerConfirmBtn
+                    : styles.saveModalBtn
+                }
+                onClick={handleExecuteStatusAction}
+                disabled={actionLoading}
+              >
+                {actionLoading ? 'جاري التنفيذ...' : 'تأكيد'}
+              </button>
+              <button
+                type="button"
+                className={styles.cancelModalBtn}
+                onClick={handleCloseConfirmModal}
+                disabled={actionLoading}
+              >
+                إلغاء
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 🟢 Modal تعديل المناقصة */}
       {showTenderEditModal && (

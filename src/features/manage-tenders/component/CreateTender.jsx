@@ -127,7 +127,13 @@ export default function CreateTender({ onAddTender, onCancel }) {
             }
           }
 
-          onAddTender?.(result.data, attachments);
+          // 🟢 1. استدعاء الدالة الأم لإعادة جلب البيانات بالجدول الرئيسي
+          if (onAddTender) {
+            await onAddTender(result.data, attachments);
+          }
+
+          // 🟢 2. التوجيه الفوري والمباشر إلى الرئيسية
+          window.location.hash = "#dashboard";
         } else {
           alert(result.message || "Failed to create tender.");
         }
