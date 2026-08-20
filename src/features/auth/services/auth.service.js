@@ -1,5 +1,6 @@
 import axios from 'axios';
 
+const BACKEND_URL = 'https://unprotractive-hyperpyretic-zonia.ngrok-free.dev';
 const apiClient = axios.create({
   timeout: 10000,
   headers: {
@@ -8,10 +9,6 @@ const apiClient = axios.create({
   },
 });
 
-/**
- * Authentication Service
- * Manages API interaction for user web login via Axios.
- */
 export const authService = {
   /**
    * Web Login Request
