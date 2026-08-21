@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { tendersService } from "../../../../services/tenders.service";
+import { tendersService } from "../services/tenders.service";
 import CreateCommittee from './CreateCommittee';
 import styles from './CommitteesEvaluation.module.css';
 
