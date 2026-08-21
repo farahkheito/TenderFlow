@@ -1,5 +1,6 @@
-import React, { useState, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
+import { tendersService } from '../../../services/tenders.service';
 
 // 🚀 Lazy load modal components for Committee Portal
 const BidEvaluationForm = lazy(() => import('./BidEvaluationForm'));
@@ -38,65 +39,10 @@ const ModalLoader = () => {
 export default function CommitteeDashboard({ onLogout }) {
   const { t } = useTranslation();
 
-  // Tenders assigned to this committee member with status EVALUATING
-  const [tenders, setTenders] = useState([
-    {
-      id: 2,
-      tender_number: "TND-2026-002",
-      title: "تأهيل وتطوير البنية التحتية البرمجية للمنصة",
-      description: "تطوير الأنظمة الخلفية وقواعد البيانات وترحيل الخدمات إلى البنية السحابية الهجينة لضمان الأمان والسرعة.",
-      estimated_value: 3200000,
-      currency: "SAR",
-      execution_period: "8 أشهر",
-      status: "EVALUATING",
-      committee_name: "لجنة الفرز والتقييم الفني والمالي - تكنولوجيا المعلومات",
-      assigned_role: "رئيس اللجنة"
-    },
-    {
-      id: 6,
-      tender_number: "TND-2026-006",
-      title: "توريد وتشغيل نظام الحماية السيبرانية للمركز الرئيسي",
-      description: "تأمين الجدران النارية المتقدمة وأجهزة كشف التسلل الرقمي وقواعد البيانات.",
-      estimated_value: 1800000,
-      currency: "SAR",
-      execution_period: "6 أشهر",
-      status: "EVALUATING",
-      committee_name: "لجنة التقييم الفني للمشاريع التقنية",
-      assigned_role: "عضو تقييم فني"
-    }
-  ]);
-
-  // Initial mock bids for evaluation
-  const [bidsMap, setBidsMap] = useState({
-    "TND-2026-002": [
-      {
-        id: 101,
-        organization_name: "شركة التقنيات المتقدمة للحلول الرقمية",
-        bid_document: "TECHNICAL_OFFER_V1.pdf",
-        bank_guarantee: "GUARANTEE_BANK_SA_99.pdf",
-        financial_amount: 2950000,
-        evaluation: null
-      },
-      {
-        id: 102,
-        organization_name: "مؤسسة الرؤية السحابية لتقنية المعلومات",
-        bid_document: "TECHNICAL_OFFER_CLOUD.pdf",
-        bank_guarantee: "GUARANTEE_BANK_NCB_44.pdf",
-        financial_amount: 3100000,
-        evaluation: null
-      }
-    ],
-    "TND-2026-006": [
-      {
-        id: 201,
-        organization_name: "شركة الأمان السيبراني الشامل",
-        bid_document: "CYBER_PROPOSAL.pdf",
-        bank_guarantee: "BANK_GUARANTEE_CYBER.pdf",
-        financial_amount: 1750000,
-        evaluation: null
-      }
-    ]
-  });
+  // 🟢 حقول ديناميكية فارغة تماماً من البيانات الوهمية
+  const [tenders, setTenders] = useState([]);
+  const [bidsMap, setBidsMap] = useState({});
+  const [loading, setLoading] = useState(false);
 
   // State schemas
   const [contracts, setContracts] = useState([]);
@@ -116,6 +62,49 @@ export default function CommitteeDashboard({ onLogout }) {
   const [showAwardModal, setShowAwardModal] = useState(false);
   const [winningBid, setWinningBid] = useState(null);
 
+  // 1. جلب المناقصات الحقيقية الخاصة باللجان من السيرفر
+  useEffect(() => {
+    const fetchCommitteeTenders = async () => {
+      setLoading(true);
+      try {
+        const result = await tendersService.getAllTenders();
+        if (result.success && result.data) {
+          setTenders(result.data);
+          if (result.data.length > 0) {
+            setSelectedTender(result.data[0]);
+          }
+        }
+      } catch (error) {
+        console.error("خطأ في جلب مناقصات اللجان:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCommitteeTenders();
+  }, []);
+
+  // 2. جلب العروض الحقيقية فور اختيار مناقصة
+  useEffect(() => {
+    const fetchBidsForTender = async () => {
+      if (!selectedTender) return;
+      const tenderKey = selectedTender.tender_number || selectedTender.id;
+      
+      try {
+        const result = await tendersService.getBidsForTender(selectedTender.id || selectedTender._id);
+        if (result.success) {
+          setBidsMap(prev => ({
+            ...prev,
+            [tenderKey]: result.data || []
+          }));
+        }
+      } catch (error) {
+        console.error("خطأ في جلب العروض للمناقصة:", error);
+      }
+    };
+
+    fetchBidsForTender();
+  }, [selectedTender]);
+
   // ⚡ Memoized activity logger
   const logActivity = useCallback((actionText) => {
     setActivityLogs(prev => [
@@ -132,10 +121,11 @@ export default function CommitteeDashboard({ onLogout }) {
   // Step 2: Handle saving individual evaluation
   const handleSaveEvaluation = useCallback((evalData) => {
     if (!selectedTender) return;
+    const tenderKey = selectedTender.tender_number || selectedTender.id;
     setBidsMap(prev => {
-      const currentBids = prev[selectedTender.tender_number] || [];
+      const currentBids = prev[tenderKey] || [];
       const updatedBids = currentBids.map(b => {
-        if (b.id === evalData.bid_id) {
+        if ((b.id || b._id) === evalData.bid_id) {
           return {
             ...b,
             evaluation: evalData,
@@ -145,14 +135,14 @@ export default function CommitteeDashboard({ onLogout }) {
         }
         return b;
       });
-      return { ...prev, [selectedTender.tender_number]: updatedBids };
+      return { ...prev, [tenderKey]: updatedBids };
     });
 
     logActivity(
       t('committee_dashboard.log_eval_saved', {
         score: evalData.technical_score,
         decision: evalData.decision,
-        tenderNo: selectedTender.tender_number
+        tenderNo: tenderKey
       })
     );
     setActiveBidForEval(null);
@@ -173,12 +163,13 @@ export default function CommitteeDashboard({ onLogout }) {
   const handleIssueContract = useCallback(() => {
     if (!winningBid || !selectedTender) return;
 
+    const tenderKey = selectedTender.tender_number || selectedTender.id;
     const newContract = {
       contract_id: `CTR-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-      tender_number: selectedTender.tender_number,
-      contractor_name: winningBid.organization_name,
-      amount: winningBid.financial_amount,
-      currency: selectedTender.currency,
+      tender_number: tenderKey,
+      contractor_name: winningBid.organization?.name || winningBid.company_name || winningBid.organization_name,
+      amount: winningBid.amount || winningBid.financial_amount || 0,
+      currency: selectedTender.currency || 'SAR',
       created_at: new Date().toLocaleDateString(),
       status: "ISSUED"
     };
@@ -187,7 +178,7 @@ export default function CommitteeDashboard({ onLogout }) {
 
     // Transition tender status to AWARDED
     setTenders(prev => prev.map(t => {
-      if (t.tender_number === selectedTender.tender_number) {
+      if ((t.tender_number || t.id) === tenderKey) {
         return { ...t, status: "AWARDED" };
       }
       return t;
@@ -195,9 +186,9 @@ export default function CommitteeDashboard({ onLogout }) {
 
     logActivity(
       t('committee_dashboard.log_awarded', {
-        tenderNo: selectedTender.tender_number,
+        tenderNo: tenderKey,
         contractId: newContract.contract_id,
-        contractor: winningBid.organization_name
+        contractor: newContract.contractor_name
       })
     );
     setShowAwardModal(false);
@@ -207,11 +198,13 @@ export default function CommitteeDashboard({ onLogout }) {
 
   // ⚡ Computed active bids derived with useMemo
   const activeBids = useMemo(() => {
-    return selectedTender ? (bidsMap[selectedTender.tender_number] || []) : [];
+    if (!selectedTender) return [];
+    const tenderKey = selectedTender.tender_number || selectedTender.id;
+    return bidsMap[tenderKey] || [];
   }, [selectedTender, bidsMap]);
 
   const activeEvaluatingCount = useMemo(() => {
-    return tenders.filter(t => t.status === 'EVALUATING').length;
+    return tenders.filter(t => t.status === 'EVALUATING' || t.status === 'OPEN').length;
   }, [tenders]);
 
   return (
@@ -336,17 +329,20 @@ export default function CommitteeDashboard({ onLogout }) {
             <h4 style={{ margin: '0 0 16px 0', color: '#CBD5E1', fontSize: '1rem' }}>
               {t('committee_dashboard.tenders_section_title')}
             </h4>
-            {tenders.length === 0 ? (
+            {loading ? (
+              <div style={{ color: '#94A3B8', padding: '20px', textAlign: 'center' }}>جاري تحميل المناقصات...</div>
+            ) : tenders.length === 0 ? (
               <div style={{ backgroundColor: '#1E293B', padding: '32px', textAlign: 'center', borderRadius: '12px', color: '#94A3B8' }}>
                 {t('committee_dashboard.no_tenders_msg')}
               </div>
             ) : (
               tenders.map((tender) => {
-                const isSelected = selectedTender?.id === tender.id;
+                const tenderIdKey = tender.id || tender._id;
+                const isSelected = selectedTender && (selectedTender.id || selectedTender._id) === tenderIdKey;
                 const isAwarded = tender.status === 'AWARDED';
                 return (
                   <div
-                    key={tender.id}
+                    key={tenderIdKey}
                     onClick={() => setSelectedTender(tender)}
                     style={{
                       backgroundColor: isSelected ? '#1E293B' : '#0F172A',
@@ -360,7 +356,7 @@ export default function CommitteeDashboard({ onLogout }) {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                       <span style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#38BDF8' }}>
-                        {tender.tender_number}
+                        {tender.tender_number || tenderIdKey}
                       </span>
                       <span style={{
                         padding: '4px 10px',
@@ -380,8 +376,8 @@ export default function CommitteeDashboard({ onLogout }) {
                       {tender.description}
                     </p>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#64748B' }}>
-                      <span>👥 {tender.committee_name}</span>
-                      <span>⏱️ {tender.execution_period}</span>
+                      <span>👥 {tender.committee_name || 'لجنة التقييم'}</span>
+                      <span>⏱️ {tender.execution_period || '-'}</span>
                     </div>
                   </div>
                 );
@@ -463,7 +459,7 @@ export default function CommitteeDashboard({ onLogout }) {
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                 <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#FFF' }}>
-                  {t('committee_dashboard.bids_panel_title')} {selectedTender.tender_number}
+                  {t('committee_dashboard.bids_panel_title')} {selectedTender.tender_number || selectedTender.id}
                 </h3>
                 <button
                   onClick={() => setShowDecisionModal(true)}
@@ -482,79 +478,68 @@ export default function CommitteeDashboard({ onLogout }) {
                 </button>
               </div>
 
-              {activeBids.map(bid => {
-                const hasEval = !!bid.evaluation;
-                return (
-                  <div key={bid.id} style={{
-                    backgroundColor: '#0F172A',
-                    borderRadius: '12px',
-                    border: '1px solid #334155',
-                    padding: '16px',
-                    marginBottom: '16px'
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                      <h4 style={{ margin: 0, fontSize: '0.95rem', color: '#38BDF8' }}>
-                        {bid.organization_name}
-                      </h4>
-                      <span style={{
-                        padding: '2px 8px',
-                        borderRadius: '4px',
-                        fontSize: '0.75rem',
-                        fontWeight: 'bold',
-                        backgroundColor: hasEval ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-                        color: hasEval ? '#34D399' : '#F87171'
-                      }}>
-                        {hasEval 
-                          ? `${t('committee_dashboard.status_evaluated')} (${bid.evaluation.technical_score}/100)` 
-                          : t('committee_dashboard.status_pending_eval')}
-                      </span>
-                    </div>
+              {activeBids.length === 0 ? (
+                <div style={{ color: '#94A3B8', textAlign: 'center', padding: '20px' }}>
+                  لا توجد عروض مسجلة لهذه المناقصة حالياً.
+                </div>
+              ) : (
+                activeBids.map(bid => {
+                  const bidIdKey = bid.id || bid._id;
+                  const hasEval = !!bid.evaluation;
+                  const orgName = bid.organization?.name || bid.company_name || bid.organization_name || 'جهة غير معرفة';
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.8rem', color: '#94A3B8', marginBottom: '12px' }}>
-                      <div>{t('committee_dashboard.label_tech_offer')} {bid.bid_document}</div>
-                      <div>{t('committee_dashboard.label_bank_guarantee')} {bid.bank_guarantee}</div>
-                    </div>
-
-                    {/* MASKED Financial Envelope Banner */}
-                    <div style={{
-                      backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                      border: '1px dashed #EF4444',
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: '12px',
-                      fontSize: '0.8rem'
+                  return (
+                    <div key={bidIdKey} style={{
+                      backgroundColor: '#0F172A',
+                      borderRadius: '12px',
+                      border: '1px solid #334155',
+                      padding: '16px',
+                      marginBottom: '16px'
                     }}>
-                      <span style={{ color: '#FCA5A5' }}>{t('committee_dashboard.masked_financial_label')}</span>
-                      <strong style={{ color: '#F87171', letterSpacing: '2px' }}>*** SAR</strong>
-                    </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                        <h4 style={{ margin: 0, fontSize: '0.95rem', color: '#38BDF8' }}>
+                          {orgName}
+                        </h4>
+                        <span style={{
+                          padding: '2px 8px',
+                          borderRadius: '4px',
+                          fontSize: '0.75rem',
+                          fontWeight: 'bold',
+                          backgroundColor: hasEval ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
+                          color: hasEval ? '#34D399' : '#F87171'
+                        }}>
+                          {hasEval 
+                            ? `${t('committee_dashboard.status_evaluated')} (${bid.evaluation.technical_score}/100)` 
+                            : t('committee_dashboard.status_pending_eval')}
+                        </span>
+                      </div>
 
-                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                      <button
-                        onClick={() => setActiveBidForEval(bid)}
-                        style={{
-                          backgroundColor: '#0EA5E9',
-                          color: '#FFF',
-                          border: 'none',
-                          padding: '6px 14px',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          fontSize: '0.8rem',
-                          fontWeight: 'bold'
-                        }}
-                      >
-                        {hasEval 
-                          ? t('committee_dashboard.btn_edit_eval') 
-                          : t('committee_dashboard.btn_start_eval')}
-                      </button>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.8rem', color: '#94A3B8', marginBottom: '12px' }}>
+                        <div>{t('committee_dashboard.label_tech_offer')} {bid.bid_document || 'العرض_الفني.pdf'}</div>
+                        <div>{t('committee_dashboard.label_bank_guarantee')} {bid.bank_guarantee || 'الضمان_المالي.pdf'}</div>
+                      </div>
 
-                      {hasEval && selectedTender.status === 'EVALUATING' && (
+                      {/* MASKED Financial Envelope Banner */}
+                      <div style={{
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        border: '1px dashed #EF4444',
+                        padding: '8px 12px',
+                        borderRadius: '6px',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: '12px',
+                        fontSize: '0.8rem'
+                      }}>
+                        <span style={{ color: '#FCA5A5' }}>{t('committee_dashboard.masked_financial_label')}</span>
+                        <strong style={{ color: '#F87171', letterSpacing: '2px' }}>*** SAR</strong>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                         <button
-                          onClick={() => { setWinningBid(bid); setShowAwardModal(true); }}
+                          onClick={() => setActiveBidForEval(bid)}
                           style={{
-                            backgroundColor: '#059669',
+                            backgroundColor: '#0EA5E9',
                             color: '#FFF',
                             border: 'none',
                             padding: '6px 14px',
@@ -564,13 +549,33 @@ export default function CommitteeDashboard({ onLogout }) {
                             fontWeight: 'bold'
                           }}
                         >
-                          {t('committee_dashboard.btn_award_contract')}
+                          {hasEval 
+                            ? t('committee_dashboard.btn_edit_eval') 
+                            : t('committee_dashboard.btn_start_eval')}
                         </button>
-                      )}
+
+                        {hasEval && selectedTender.status === 'EVALUATING' && (
+                          <button
+                            onClick={() => { setWinningBid(bid); setShowAwardModal(true); }}
+                            style={{
+                              backgroundColor: '#059669',
+                              color: '#FFF',
+                              border: 'none',
+                              padding: '6px 14px',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              fontSize: '0.8rem',
+                              fontWeight: 'bold'
+                            }}
+                          >
+                            {t('committee_dashboard.btn_award_contract')}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           )}
         </div>
@@ -622,11 +627,11 @@ export default function CommitteeDashboard({ onLogout }) {
               {t('committee_dashboard.award_modal_title')}
             </h3>
             <p style={{ fontSize: '0.85rem', color: '#CBD5E1', lineHeight: '1.5' }}>
-              {t('committee_dashboard.award_modal_body_1')} <strong>{selectedTender.tender_number}</strong> {t('committee_dashboard.award_modal_body_2')}
+              {t('committee_dashboard.award_modal_body_1')} <strong>{selectedTender.tender_number || selectedTender.id}</strong> {t('committee_dashboard.award_modal_body_2')}
               <br />
-              <strong style={{ color: '#38BDF8' }}>{winningBid.organization_name}</strong>
+              <strong style={{ color: '#38BDF8' }}>{winningBid.organization?.name || winningBid.company_name || winningBid.organization_name}</strong>
               <br />
-              {t('committee_dashboard.award_modal_body_3')} <strong>{winningBid.financial_amount.toLocaleString()} {selectedTender.currency}</strong>.
+              {t('committee_dashboard.award_modal_body_3')} <strong>{(winningBid.amount || winningBid.financial_amount || 0).toLocaleString()} {selectedTender.currency || 'SAR'}</strong>.
             </p>
             <div style={{ marginTop: '20px', display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
               <button

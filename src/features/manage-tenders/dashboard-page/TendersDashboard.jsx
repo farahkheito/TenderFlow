@@ -54,10 +54,10 @@ export default function TendersDashboard({ onLogout }) {
   const getStatusText = useCallback((status) => {
     const s = String(status || '').toUpperCase();
     switch (s) {
-      case 'DRAFT': return t('dashboard.status.draft');
-      case 'PUBLISHED': return t('dashboard.status.published');
-      case 'EVALUATING': return t('dashboard.status.evaluating');
-      case 'AWARDED': return t('dashboard.status.awarded');
+      case 'DRAFT': return t('dashboard.status.draft', 'مسودة');
+      case 'PUBLISHED': return t('dashboard.status.published', 'منشورة');
+      case 'EVALUATING': return t('dashboard.status.evaluating', 'قيد التقييم');
+      case 'AWARDED': return t('dashboard.status.awarded', 'تمت الترسية');
       default: return s || status;
     }
   }, [t]);
@@ -78,6 +78,11 @@ export default function TendersDashboard({ onLogout }) {
     }
     setLoading(false);
   }, []);
+
+  // 🟢 جلب المناقصات فور تحميل اللوحة مباشرة
+  useEffect(() => {
+    fetchTenders();
+  }, [fetchTenders]);
 
   useEffect(() => {
     tendersService.getOrgDetails().then((result) => {
@@ -115,7 +120,7 @@ export default function TendersDashboard({ onLogout }) {
     return tenders.filter(t =>
       (t.title || '').toLowerCase().includes(term) ||
       (t.description || '').toLowerCase().includes(term) ||
-      (t.execution_location || '').toLowerCase().includes(term)
+      (t.execution_location || t.location || '').toLowerCase().includes(term)
     );
   }, [searchTerm, tenders]);
 
@@ -123,7 +128,9 @@ export default function TendersDashboard({ onLogout }) {
     if (newTender) {
       setTenders(prev => [newTender, ...prev]);
     }
-    await fetchTenders();
+    setTimeout(async () => {
+      await fetchTenders();
+    }, 500);
     window.location.hash = '#dashboard';
   }, [fetchTenders]);
 
@@ -158,7 +165,7 @@ export default function TendersDashboard({ onLogout }) {
   const TabLoader = () => (
     <div className={styles['loader-container']}>
       <div className={styles.spinner}></div>
-      <p>{t('dashboard.loading_section')}</p>
+      <p>{t('dashboard.loading_section', 'جاري التحميل...')}</p>
     </div>
   );
 
@@ -208,25 +215,25 @@ export default function TendersDashboard({ onLogout }) {
                 <section className={styles['stats-grid']}>
                   <div className={`${styles['stat-card']} ${styles['stat-draft']}`}>
                     <div className={styles['stat-content']}>
-                      <span className={styles['stat-label']}>{t('dashboard.draft_tenders')}</span>
+                      <span className={styles['stat-label']}>{t('dashboard.draft_tenders', 'المسودات')}</span>
                       <span className={styles['stat-value']}>{stats.DRAFT}</span>
                     </div>
                   </div>
                   <div className={`${styles['stat-card']} ${styles['stat-published']}`}>
                     <div className={styles['stat-content']}>
-                      <span className={styles['stat-label']}>{t('dashboard.published_tenders')}</span>
+                      <span className={styles['stat-label']}>{t('dashboard.published_tenders', 'المنشورة')}</span>
                       <span className={styles['stat-value']}>{stats.PUBLISHED}</span>
                     </div>
                   </div>
                   <div className={`${styles['stat-card']} ${styles['stat-evaluating']}`}>
                     <div className={styles['stat-content']}>
-                      <span className={styles['stat-label']}>{t('dashboard.under_evaluation')}</span>
+                      <span className={styles['stat-label']}>{t('dashboard.under_evaluation', 'قيد التقييم')}</span>
                       <span className={styles['stat-value']}>{stats.EVALUATING}</span>
                     </div>
                   </div>
                   <div className={`${styles['stat-card']} ${styles['stat-awarded']}`}>
                     <div className={styles['stat-content']}>
-                      <span className={styles['stat-label']}>{t('dashboard.awarded_tenders')}</span>
+                      <span className={styles['stat-label']}>{t('dashboard.awarded_tenders', 'المحالة')}</span>
                       <span className={styles['stat-value']}>{stats.AWARDED}</span>
                     </div>
                   </div>
@@ -249,11 +256,11 @@ export default function TendersDashboard({ onLogout }) {
                   {loading ? (
                     <div className={styles['loader-container']}>
                       <div className={styles.spinner}></div>
-                      <p>{t('dashboard.loading_tenders')}</p>
+                      <p>{t('dashboard.loading_tenders', 'جاري جلب المناقصات...')}</p>
                     </div>
                   ) : filteredTenders.length === 0 ? (
                     <div className={styles['no-data']}>
-                      <p>{t('dashboard.no_tenders')}</p>
+                      <p>{t('dashboard.no_tenders', 'لا توجد مناقصات حالية')}</p>
                     </div>
                   ) : (
                     <div className={styles['table-container']}>
@@ -273,18 +280,18 @@ export default function TendersDashboard({ onLogout }) {
                             const tenderKey = tender.id || tender._id || tender.tender_id || `tender-${index}`;
                             return (
                               <tr key={tenderKey}>
-                                <td title={tender.title}>{tender.title}</td>
-                                <td>{tender.execution_location || '-'}</td>
+                                <td title={tender.title}>{tender.title || 'بدون عنوان'}</td>
+                                <td>{tender.execution_location || tender.location || '-'}</td>
                                 <td>
                                   <span className={styles['value-badge']}>
-                                    {formatValue(tender.estimated_value)}
+                                    {formatValue(tender.estimated_value || tender.budget)}
                                   </span>{' '}
-                                  <span className={styles.currency}>{tender.currency}</span>
+                                  <span className={styles.currency}>{tender.currency || 'SYP'}</span>
                                 </td>
                                 <td>
-                                  {formatDate(tender.submission_start)}
+                                  {formatDate(tender.submission_start || tender.created_at)}
                                   <br /> إلى <br />
-                                  {formatDate(tender.submission_deadline)}
+                                  {formatDate(tender.submission_deadline || tender.end_date)}
                                 </td>
                                 <td>
                                   <span className={`${styles.badge} ${getBadgeClass(tender.status)}`}>

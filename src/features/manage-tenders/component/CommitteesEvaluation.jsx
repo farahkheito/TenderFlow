@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { tendersService } from '../../../services/tenders.service';
 import CreateCommittee from './CreateCommittee';
 import styles from './CommitteesEvaluation.module.css';
 
@@ -7,45 +8,85 @@ export default function CommitteesEvaluation() {
   const { t } = useTranslation();
   const [isCreating, setIsCreating] = useState(false);
 
-  const [committees, setCommittees] = useState([
-    {
-      id: 1,
-      name: 'Technical Screening & Evaluation Committee - HVAC Systems',
-      tender_number: 'TND-2026-001',
-      status: 'ACTIVE',
-      members: [
-        { id: 101, name: 'Eng. Ahmed Al-Qahtani', role: 'Committee Chair' },
-        { id: 102, name: 'Dr. Sarah Al-Shammari', role: 'Technical Member' },
-        { id: 103, name: 'Eng. Khalid Al-Dossary', role: 'Financial Member' }
-      ],
-      bids_to_evaluate: [
-        { bid_id: 1, organization_name: 'Advanced Contracting Corp', technical_score: 85, evaluation_status: 'PASSED_TECH' },
-        { bid_id: 3, organization_name: 'Qimam Al-Emaar Contracting Co.', technical_score: null, evaluation_status: 'UNDER_REVIEW' }
-      ]
-    }
-  ]);
-
+  // 🟢 مصفوفات فارغة تماماً بدون أي بيانات وهمية
+  const [committees, setCommittees] = useState([]);
   const [selectedCommittee, setSelectedCommittee] = useState(null);
+  const [availableTenders, setAvailableTenders] = useState([]);
+  const [availableEmployees, setAvailableEmployees] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  // Mock backend options
-  const availableTenders = [
-    { id: 10, number: 'TND-2026-002', title: 'Renovation & Expansion of Municipal Branch' },
-    { id: 11, number: 'TND-2026-003', title: 'Digital Infrastructure Upgrade' }
-  ];
+  // 1. جلب المناقصات المتاحة وتشكيل اللجان بناءً عليها
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      setLoading(true);
+      try {
+        const tendersRes = await tendersService.getAllTenders();
+        if (tendersRes.success && tendersRes.data) {
+          setAvailableTenders(tendersRes.data);
 
-  const availableEmployees = [
-    { id: 201, name: 'Eng. Sultan Al-Otaibi' },
-    { id: 202, name: 'Ms. Noura Al-Fayez' },
-    { id: 203, name: 'Dr. Mohammed Al-Mohannadi' }
-  ];
+          // توليد لجان ديناميكية بناءً على المناقصات الحقيقية
+          const realCommittees = tendersRes.data.map((tender, idx) => ({
+            id: tender.id || tender._id || idx + 1,
+            name: `لجنة تقييم ${tender.title}`,
+            tender_number: tender.tender_number || tender.id,
+            tender_id: tender.id || tender._id,
+            status: 'ACTIVE',
+            members: tender.committee_members || [],
+            bids_to_evaluate: []
+          }));
+
+          setCommittees(realCommittees);
+          if (realCommittees.length > 0) {
+            setSelectedCommittee(realCommittees[0]);
+          }
+        }
+      } catch (err) {
+        console.error("خطأ في جلب بيانات اللجان والمناقصات:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInitialData();
+  }, []);
+
+  // 2. جلب العروض الحقيقية للجنة المحددة
+  useEffect(() => {
+    const fetchBidsForCommittee = async () => {
+      if (!selectedCommittee || !selectedCommittee.tender_id) return;
+
+      try {
+        const bidsRes = await tendersService.getBidsForTender(selectedCommittee.tender_id);
+        if (bidsRes.success) {
+          const formattedBids = (bidsRes.data || []).map(b => ({
+            bid_id: b.id || b._id,
+            organization_name: b.organization?.name || b.company_name || 'شركة غير معرفة',
+            technical_score: b.technicalScore || b.technical_score || null,
+            evaluation_status: b.technicalStatus === 'PASSED' ? 'PASSED_TECH' :
+                               b.technicalStatus === 'FAILED' ? 'REJECTED_TECH' : 'UNDER_REVIEW'
+          }));
+
+          setSelectedCommittee(prev => ({
+            ...prev,
+            bids_to_evaluate: formattedBids
+          }));
+        }
+      } catch (error) {
+        console.error("خطأ في جلب عروض اللجنة:", error);
+      }
+    };
+
+    fetchBidsForCommittee();
+  }, [selectedCommittee?.tender_id]);
 
   const handleSaveCommittee = (newCommData) => {
     const newCommitteeObj = {
       id: committees.length + 1,
       name: newCommData.name,
       tender_number: newCommData.tender_number,
+      tender_id: newCommData.tender_id,
       status: 'ACTIVE',
-      members: newCommData.members,
+      members: newCommData.members || [],
       bids_to_evaluate: []
     };
 
@@ -80,25 +121,31 @@ export default function CommitteesEvaluation() {
         <div className={styles.mainGrid}>
           <div className={styles.cardZone}>
             <h3>{t('committees_evaluation.sec_existing_committees')}</h3>
-            <div className={styles.committeesList}>
-              {committees.map(comm => (
-                <div 
-                  key={comm.id} 
-                  className={`${styles.committeeCard} ${selectedCommittee?.id === comm.id ? styles.selectedCard : ''}`}
-                  onClick={() => setSelectedCommittee(comm)}
-                >
-                  <div className={styles.cardHeader}>
-                    <h4>{comm.name}</h4>
-                    <span className={styles.activeBadge}>{t('committees_evaluation.badge_active')}</span>
+            {loading ? (
+              <p style={{ color: '#64748b' }}>جاري تحميل اللجان...</p>
+            ) : committees.length === 0 ? (
+              <p style={{ color: '#64748b' }}>لا توجد لجان تقييم حالياً.</p>
+            ) : (
+              <div className={styles.committeesList}>
+                {committees.map(comm => (
+                  <div 
+                    key={comm.id} 
+                    className={`${styles.committeeCard} ${selectedCommittee?.id === comm.id ? styles.selectedCard : ''}`}
+                    onClick={() => setSelectedCommittee(comm)}
+                  >
+                    <div className={styles.cardHeader}>
+                      <h4>{comm.name}</h4>
+                      <span className={styles.activeBadge}>{t('committees_evaluation.badge_active')}</span>
+                    </div>
+                    <p className={styles.tenderRef}>{t('committees_evaluation.lbl_target_tender')} <strong>{comm.tender_number}</strong></p>
+                    <div className={styles.cardFooter}>
+                      <span>{t('committees_evaluation.lbl_members_count', { count: comm.members.length })}</span>
+                      <span>{t('committees_evaluation.lbl_bids_count', { count: comm.bids_to_evaluate.length })}</span>
+                    </div>
                   </div>
-                  <p className={styles.tenderRef}>{t('committees_evaluation.lbl_target_tender')} <strong>{comm.tender_number}</strong></p>
-                  <div className={styles.cardFooter}>
-                    <span>{t('committees_evaluation.lbl_members_count', { count: comm.members.length })}</span>
-                    <span>{t('committees_evaluation.lbl_bids_count', { count: comm.bids_to_evaluate.length })}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className={styles.detailZone}>
@@ -112,11 +159,15 @@ export default function CommitteesEvaluation() {
                 <div className={styles.membersSection}>
                   <h5>{t('committees_evaluation.lbl_assigned_members')}</h5>
                   <div className={styles.membersTags}>
-                    {selectedCommittee.members.map(m => (
-                      <span key={m.id} className={styles.memberTag}>
-                        <strong>{m.name}</strong> ({m.role})
-                      </span>
-                    ))}
+                    {selectedCommittee.members.length === 0 ? (
+                      <span style={{ color: '#94a3b8', fontSize: '13px' }}>لم يتم تعيين أعضاء بعد</span>
+                    ) : (
+                      selectedCommittee.members.map((m, idx) => (
+                        <span key={m.id || idx} className={styles.memberTag}>
+                          <strong>{m.name}</strong> ({m.role || 'عضو'})
+                        </span>
+                      ))
+                    )}
                   </div>
                 </div>
 
@@ -134,8 +185,8 @@ export default function CommitteesEvaluation() {
                         </tr>
                       </thead>
                       <tbody>
-                        {selectedCommittee.bids_to_evaluate.map(bid => (
-                          <tr key={bid.bid_id}>
+                        {selectedCommittee.bids_to_evaluate.map((bid, idx) => (
+                          <tr key={bid.bid_id || idx}>
                             <td>{bid.organization_name}</td>
                             <td className={styles.scoreCell}>
                               {bid.technical_score !== null ? (

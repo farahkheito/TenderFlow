@@ -4,25 +4,27 @@ const API_BASE_URL = 'https://unprotractive-hyperpyretic-zonia.ngrok-free.dev';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  timeout: 15000,
   headers: {
     'Accept': 'application/json',
-    'ngrok-skip-browser-warning': '69420',
+    'Content-Type': 'application/json',
+    'ngrok-skip-browser-warning': 'true',
   },
 });
 
-// Interceptor الطلبات: التقاط التوكن وتمريره تلقائياً
+// Interceptor الطلبات: التقاط التوكن الشامل مع الأولوية لمفتاح authToken
 apiClient.interceptors.request.use(
   (config) => {
     const token = 
-      localStorage.getItem('token') || 
       localStorage.getItem('authToken') || 
+      localStorage.getItem('token') || 
       localStorage.getItem('access_token') ||
       localStorage.getItem('jwt') ||
-      localStorage.getItem('bearer');
+      localStorage.getItem('bearer') ||
+      sessionStorage.getItem('authToken');
 
     if (token) {
-      const cleanToken = token.replace(/^Bearer\s+/i, '');
+      const cleanToken = token.replace(/^Bearer\s+/i, '').trim();
       config.headers.Authorization = `Bearer ${cleanToken}`;
     }
     return config;
@@ -61,57 +63,110 @@ export const TENDER_CATEGORIES = [
 export const CURRENCIES = ['SYP', 'USD', 'EUR'];
 
 export const tendersService = {
-  // جلب كافة المناقصات مع معالجة كافة الهياكل القادمة من السيرفر
-// 🟢 جلب كافة المناقصات مع الدمج بين السيرفر والمُنشأة محلياً
- getAllTenders: async () => {
+  // 🟢 1. جلب كافة المناقصات - محصن ضد خطأ 403 ومطهر من _nocache
+ // 🟢 1. جلب كافة المناقصات - مع طباعة تفاصيل خطأ 403 بشكل دقيق
+  getAllTenders: async () => {
     try {
-      const response = await apiClient.get('/api/tenders', {
-        params: { _nocache: Date.now(), status: 'ALL', limit: 100 }
-      });
-
+      const response = await apiClient.get('/api/tenders');
       const resData = response.data;
-      let tendersList = [];
+      console.log('🔍 RAW SERVER RESPONSE FOR TENDERS:', resData);
+
+      let serverTenders = [];
 
       if (Array.isArray(resData)) {
-        tendersList = resData;
+        serverTenders = resData;
       } else if (resData && typeof resData === 'object') {
-        if (Array.isArray(resData.data)) tendersList = resData.data;
-        else if (Array.isArray(resData.tenders)) tendersList = resData.tenders;
-        else if (Array.isArray(resData.result)) tendersList = resData.result;
-        else if (Array.isArray(resData.items)) tendersList = resData.items;
-        else if (Array.isArray(resData.content)) tendersList = resData.content;
+        serverTenders = 
+          resData.data || 
+          resData.tenders || 
+          resData.result || 
+          resData.items || 
+          resData.content || 
+          resData.rows || 
+          [];
       }
 
       const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
+      const tendersMap = new Map();
 
-      // دمج القائمتين مع اعتماد أحدث حالة للمناقصة
-      const combinedMap = new Map();
-
-      // إدخال العناصر المحلية أولاً
-      localTenders.forEach(item => {
-        const id = item.id || item._id;
-        if (id) combinedMap.set(String(id), item);
+      serverTenders.forEach((item, index) => {
+        const id = String(item.id || item._id || item.tender_id || `server-${index}`);
+        tendersMap.set(id, { ...item, id });
       });
 
-      // دمج أو تحديث بالعناصر القادمة من السيرفر
-      tendersList.forEach(serverItem => {
-        const id = serverItem.id || serverItem._id;
-        if (id) {
-          const localItem = combinedMap.get(String(id));
-          // إذا كانت الحالة محلياً PUBLISHED احتفظ بها إن لم يرجعها السيرفر بعد
-          combinedMap.set(String(id), { ...localItem, ...serverItem });
+      localTenders.forEach((item, index) => {
+        const id = String(item.id || item._id || item.tender_id || `local-${index}`);
+        if (!tendersMap.has(id)) {
+          tendersMap.set(id, { ...item, id });
         }
       });
 
-      return { success: true, data: Array.from(combinedMap.values()) };
+      const finalResult = Array.from(tendersMap.values());
+      return { success: true, data: finalResult };
     } catch (error) {
-      console.error('Error fetching tenders:', error);
+      // 🚨 طباعة تفاصيل الـ 403 القادمة من الباك إند بوضوح
+      console.error('❌ Server returned 403 on /api/tenders:', {
+        status: error.response?.status,
+        message: error.response?.data?.message || error.response?.data?.error || error.message,
+        serverResponse: error.response?.data
+      });
+
       const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
       return { success: true, data: localTenders };
     }
   },
 
-  // 🟢 إنشاء مناقصة جديدة وحفظ نسخة احتياطية فورية
+  // 🟢 2. جلب العروض المقدمة على مناقصة محددة للناشر (GET /api/bids/tender/{tender_id})
+  getBidsForTender: async (tenderId) => {
+    try {
+      const response = await apiClient.get(`/api/bids/tender/${tenderId}`);
+      const resData = response.data;
+      let bidsList = [];
+
+      if (Array.isArray(resData)) {
+        bidsList = resData;
+      } else if (resData && typeof resData === 'object') {
+        bidsList = resData.data || resData.bids || resData.result || resData.items || [];
+      }
+
+      return { success: true, data: bidsList };
+    } catch (error) {
+      console.error(`Error fetching bids for tender ${tenderId}:`, error);
+      return { 
+        success: false, 
+        data: [], 
+        message: error.response?.data?.message || 'فشل جلب العروض لهذه المناقصة' 
+      };
+    }
+  },
+
+  // 🟢 2.1 جلب كافة عروض المؤسسة كاملة (GET /api/bids)
+  getAllOrganizationBids: async () => {
+    try {
+      const response = await apiClient.get('/api/bids');
+      const resData = response.data;
+      console.log('🔍 RAW BIDS RESPONSE:', resData);
+
+      let bidsList = [];
+
+      if (Array.isArray(resData)) {
+        bidsList = resData;
+      } else if (resData && typeof resData === 'object') {
+        bidsList = resData.data || resData.bids || resData.result || resData.items || [];
+      }
+
+      return { success: true, data: bidsList };
+    } catch (error) {
+      console.error('Error fetching all organization bids:', error);
+      return { 
+        success: false, 
+        data: [], 
+        message: error.response?.data?.message || 'فشل جلب كافة عروض المؤسسة' 
+      };
+    }
+  },
+
+  // 🟢 3. إنشاء مناقصة جديدة
   createTender: async (tenderData) => {
     try {
       const payload = {
@@ -133,7 +188,6 @@ export const tendersService = {
         ? body.data 
         : (body?.tender || body || { ...payload, id: `local-${Date.now()}`, status: 'DRAFT' });
 
-      // حفظ نسخة احتياطية في المتصفح لضمان عدم اختفائها بالواجهة
       const existingLocal = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
       localStorage.setItem('created_tenders_backup', JSON.stringify([createdTender, ...existingLocal]));
 
@@ -147,7 +201,7 @@ export const tendersService = {
     }
   },
 
-  // تعديل مناقصة
+  // 🟢 4. تعديل مناقصة
   updateTender: async (tenderId, tenderData) => {
     try {
       const payload = {
@@ -175,12 +229,11 @@ export const tendersService = {
     }
   },
 
-  // نشر المناقصة
- publishTender: async (tenderId) => {
+  // 🟢 5. نشر المناقصة
+  publishTender: async (tenderId) => {
     try {
       const response = await apiClient.post(`/api/tenders/${tenderId}/publish`);
 
-      // تحديث حالة المناقصة محلياً إلى PUBLISHED فوراً
       const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
       const updatedLocal = localTenders.map(t => {
         const tId = t.id || t._id;
@@ -193,7 +246,6 @@ export const tendersService = {
 
       return { success: true, data: response.data };
     } catch (error) {
-      // حتى لو أرجع السيرفر أن المناقصة منشورة بالفعل، نحدث الحالة بالواجهة
       const msg = error.response?.data?.message || '';
       if (msg.includes('منشورة') || msg.includes('published') || error.response?.status === 400) {
         const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
@@ -215,16 +267,12 @@ export const tendersService = {
     }
   },
 
-  // إلغاء المناقصة
- // 🟢 إلغاء/حذف مناقصة وتحديث العدادات فوراً في الواجهة
+  // 🟢 6. إلغاء المناقصة
   cancelTender: async (tenderId) => {
     try {
       const response = await apiClient.post(`/api/tenders/${tenderId}/cancel`);
 
-      // 1. تحديث أو حذف المناقصة من التخزين المحلي فوراً ليعكس العداد التغيير
       const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
-      
-      // نقوم إما بتغيير حالتها إلى CANCELLED أو إزالتها نهائياً لتنقص من العدادات الرئيسية
       const updatedLocal = localTenders.filter(t => {
         const tId = t.id || t._id;
         return String(tId) !== String(tenderId);
@@ -234,7 +282,6 @@ export const tendersService = {
 
       return { success: true, data: response.data };
     } catch (error) {
-      // حتى في حال حدوث خطأ أو كانت ملغاة سابقاً، نحذفها من النسخة المحلية لتحديث العدادات
       const localTenders = JSON.parse(localStorage.getItem('created_tenders_backup') || '[]');
       const updatedLocal = localTenders.filter(t => {
         const tId = t.id || t._id;
@@ -249,7 +296,7 @@ export const tendersService = {
     }
   },
 
-  // إضافة مرفق للمناقصة
+  // 🟢 7. إضافة مرفق للمناقصة
   addAttachment: async (tenderId, attachmentItem) => {
     try {
       const formData = new FormData();
@@ -261,7 +308,10 @@ export const tendersService = {
       const response = await apiClient.post(
         `/api/tenders/${tenderId}/attachments`,
         formData,
-        { timeout: 120000 }
+        { 
+          timeout: 120000,
+          headers: { 'Content-Type': 'multipart/form-data' }
+        }
       );
 
       return { success: true, data: response.data };
@@ -270,7 +320,7 @@ export const tendersService = {
     }
   },
 
-  // جلب مرفقات المناقصة
+  // 🟢 8. جلب مرفقات المناقصة
   getAttachments: async (tenderId) => {
     try {
       const response = await apiClient.get(`/api/tenders/${tenderId}/attachments`);
@@ -282,7 +332,7 @@ export const tendersService = {
     }
   },
 
-  // تعديل مرفق
+  // 🟢 9. تعديل مرفق
   updateAttachment: async (tenderId, attachmentId, updateData) => {
     try {
       const formData = new FormData();
@@ -294,7 +344,10 @@ export const tendersService = {
       const response = await apiClient.put(
         `/api/tenders/${tenderId}/attachments/${attachmentId}`,
         formData,
-        { timeout: 120000 }
+        { 
+          timeout: 120000,
+          headers: { 'Content-Type': 'multipart/form-data' }
+        }
       );
 
       return { success: true, data: response.data };
@@ -303,7 +356,7 @@ export const tendersService = {
     }
   },
 
-  // حذف مرفق
+  // 🟢 10. حذف مرفق
   deleteAttachment: async (tenderId, attachmentId) => {
     try {
       const response = await apiClient.delete(`/api/tenders/${tenderId}/attachments/${attachmentId}`);
@@ -313,7 +366,7 @@ export const tendersService = {
     }
   },
 
-  // تفاصيل المنظمة
+  // 🟢 11. تفاصيل المنظمة
   getOrgDetails: async () => {
     return { success: true, data: { name: 'My Organization' } };
   },

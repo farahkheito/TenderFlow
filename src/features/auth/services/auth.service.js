@@ -1,22 +1,26 @@
 import axios from 'axios';
 
-const BACKEND_URL = 'https://unprotractive-hyperpyretic-zonia.ngrok-free.dev';
+const API_BASE_URL = 'https://unprotractive-hyperpyretic-zonia.ngrok-free.dev';
+
 const apiClient = axios.create({
-  baseURL: BACKEND_URL,
+  baseURL: API_BASE_URL,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
-    'ngrok-skip-browser-warning': 'true'
+    'ngrok-skip-browser-warning': 'true',
   },
 });
 
+/**
+ * Authentication Service
+ * Manages API interaction for user web login via Axios.
+ */
 export const authService = {
   /**
    * Web Login Request
    * @param {string} username Username
    * @param {string} password Password
-   * @returns {Promise<{success: boolean, data?: object, role?: string, message?: string}>}
    */
   login: async (username, password) => {
     try {
@@ -28,19 +32,19 @@ export const authService = {
       const data = response.data;
 
       const extractedToken = 
-      data?.token || 
-      data?.access_token || 
-      data?.accessToken || 
-      data?.jwt ||
-      data?.data?.token || 
-      data?.data?.access_token;
-      // حفظ التوكين في المتصفح لاستخدامه في الطلبات اللاحقة
-     if (extractedToken) {
-      localStorage.setItem('authToken', extractedToken);
-      console.log('✅ Token saved successfully:', extractedToken);
-    } else {
-      console.warn('⚠️ Login succeeded but NO token was found in response:', data);
-    }
+        data?.token || 
+        data?.access_token || 
+        data?.accessToken || 
+        data?.jwt ||
+        data?.data?.token || 
+        data?.data?.access_token;
+
+      if (extractedToken) {
+        localStorage.setItem('authToken', extractedToken);
+        console.log('✅ Token saved successfully:', extractedToken);
+      } else {
+        console.warn('⚠️ Login succeeded but NO token was found in response:', data);
+      }
 
       return {
         success: true,
@@ -53,7 +57,6 @@ export const authService = {
       let customErrorMessage = 'An unexpected error occurred. Please try again.';
 
       if (error.response) {
-        // 1. استجابة قادمة من السيرفر بـ status code يحمل خطأ (4xx أو 5xx)
         const serverData = error.response.data;
         const status = error.response.status;
 
@@ -73,7 +76,6 @@ export const authService = {
         }
 
       } else if (error.request) {
-        // 2. تم إرسال الطلب لكن لم يصل أي رد (مشكلة شبكة أو ngrok متوقف)
         if (error.code === 'ECONNABORTED') {
           customErrorMessage = 'Connection timed out. Server took too long to respond.';
         } else {
@@ -81,7 +83,6 @@ export const authService = {
         }
 
       } else {
-        // 3. خطأ في إعداد الطلب نفسه
         customErrorMessage = error.message || customErrorMessage;
       }
 
