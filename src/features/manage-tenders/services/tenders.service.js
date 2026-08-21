@@ -141,6 +141,7 @@ export const tendersService = {
   },
 
   // 🟢 2.1 جلب كافة عروض المؤسسة كاملة (GET /api/bids)
+ // 🟢 2.1 جلب كافة عروض المؤسسة كاملة (GET /api/bids)
   getAllOrganizationBids: async () => {
     try {
       const response = await apiClient.get('/api/bids');
@@ -157,6 +158,17 @@ export const tendersService = {
 
       return { success: true, data: bidsList };
     } catch (error) {
+      // 🟢 معالجة خطأ 403 بأسلوب هادئ لمنع التوقف في الكونسول
+      if (error.response?.status === 403) {
+        console.warn('⚠️ Current role does not have access to all organization bids.');
+        return { 
+          success: false, 
+          data: [], 
+          isForbidden: true,
+          message: 'لا تملك صلاحية عرض جميع العروض، يرجى تحديد مناقصة معينة.' 
+        };
+      }
+
       console.error('Error fetching all organization bids:', error);
       return { 
         success: false, 
@@ -181,6 +193,8 @@ export const tendersService = {
         execution_location: tenderData.execution_location,
       };
 
+      console.log('📤 Sending Payload:', payload);
+
       const response = await apiClient.post('/api/tenders', payload);
       const body = response.data;
       
@@ -193,6 +207,11 @@ export const tendersService = {
 
       return { success: true, data: createdTender };
     } catch (error) {
+      // 🚨 طباعة التفاصيل الدقيقة الصادرة من السيرفر
+      console.log("❌ Server Error Status:", error.response?.status);
+      console.log("❌ Server Error Data:", error.response?.data);
+      console.log("❌ Headers Sent:", error.config?.headers);
+
       let message = 'فشل إنشاء المناقصة';
       if (error.response) {
         message = error.response.data?.message || error.response.data?.error || message;

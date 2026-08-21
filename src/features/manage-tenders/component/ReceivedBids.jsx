@@ -50,7 +50,8 @@ export default function ReceivedBids() {
     fetchTenders();
   }, []);
 
-  // 2. جلب العروض بناءً على الاختيار
+  
+ // 2. جلب العروض بناءً على الاختيار
   const fetchBids = useCallback(async (targetId) => {
     if (!targetId) return;
     setLoadingBids(true);
@@ -66,12 +67,21 @@ export default function ReceivedBids() {
       if (result.success) {
         setBids(result.data || []);
       } else {
-        setError(result.message || "فشل جلب العروض");
+        // 🟢 إذا فشل الجلب بسبب الصلاحية (عند اختيار عرض شامل)، نظهر رسالة مخصصة
+        if (targetId === 'ALL_ORG_BIDS') {
+          setError("لا تملك صلاحية العرض الشامل كافة العروض، يرجى اختيار مناقصة معينة من القائمة أعلاه.");
+        } else {
+          setError(result.message || "فشل جلب العروض لهذه المناقصة");
+        }
         setBids([]);
       }
     } catch (err) {
       console.error("خطأ في جلب العروض:", err);
-      setError("حدث خطأ أثناء جلب العروض");
+      if (targetId === 'ALL_ORG_BIDS') {
+        setError("لا تملك صلاحية العرض الشامل كافة العروض، يرجى اختيار مناقصة معينة من القائمة أعلاه.");
+      } else {
+        setError("حدث خطأ أثناء جلب العروض");
+      }
       setBids([]);
     } finally {
       setLoadingBids(false);

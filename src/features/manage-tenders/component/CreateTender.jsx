@@ -21,67 +21,9 @@ export default function CreateTender({ onAddTender, onCancel }) {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [attachments, setAttachments] = useState([]);
-  const [currentAttachment, setCurrentAttachment] = useState({
-    type: "TECHNICAL_CONDITIONS",
-    name: "",
-    description: "",
-  });
-
   const handleChange = useCallback((e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-  }, []);
-
-  const handleAttachmentInputChange = useCallback((e) => {
-    const { name, value } = e.target;
-    setCurrentAttachment((prev) => ({ ...prev, [name]: value }));
-  }, []);
-
-  const handleFileSelect = useCallback(
-    (e) => {
-      if (!e.target.files || !e.target.files[0]) return;
-
-      const selectedFile = e.target.files[0];
-
-      if (currentAttachment.type !== "OTHER") {
-        const isTypeAlreadyAdded = attachments.some(
-          (item) => item.type === currentAttachment.type
-        );
-
-        if (isTypeAlreadyAdded) {
-          alert(
-            t("create_tender.err_duplicate_attachment", {
-              type: currentAttachment.type,
-            }) || `An attachment of type (${currentAttachment.type}) has already been added.`
-          );
-          e.target.value = "";
-          return;
-        }
-      }
-
-      const newAttachment = {
-        id: Date.now(),
-        type: currentAttachment.type,
-        name: currentAttachment.name.trim() || selectedFile.name,
-        description: currentAttachment.description.trim(),
-        file: selectedFile,
-      };
-
-      setAttachments((prev) => [...prev, newAttachment]);
-      setCurrentAttachment({
-        type: "TECHNICAL_CONDITIONS",
-        name: "",
-        description: "",
-      });
-
-      e.target.value = "";
-    },
-    [currentAttachment, attachments, t]
-  );
-
-  const handleRemoveAttachment = useCallback((id) => {
-    setAttachments((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
   const formatIsoDate = (dateString, isEndOfDay = false) => {
@@ -118,18 +60,9 @@ export default function CreateTender({ onAddTender, onCancel }) {
         const result = await tendersService.createTender(tenderPayload);
 
         if (result.success && result.data) {
-          const tenderId = result.data.id || result.data._id;
-
-          // 🚀 رفع المرفقات المضافة إن وجدت بعد نجاح الإنشاء
-          if (attachments.length > 0 && tenderId) {
-            for (const item of attachments) {
-              await tendersService.addAttachment(tenderId, item);
-            }
-          }
-
           // 🟢 1. استدعاء الدالة الأم لإعادة جلب البيانات بالجدول الرئيسي
           if (onAddTender) {
-            await onAddTender(result.data, attachments);
+            await onAddTender(result.data, []);
           }
 
           // 🟢 2. التوجيه الفوري والمباشر إلى الرئيسية
@@ -143,7 +76,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
         setIsSubmitting(false);
       }
     },
-    [formData, attachments, onAddTender, t]
+    [formData, onAddTender, t]
   );
 
   return (
@@ -307,92 +240,6 @@ export default function CreateTender({ onAddTender, onCancel }) {
               />
             </div>
           </div>
-        </section>
-
-        {/* Section 3: Attachments */}
-        <section className={styles.formSection}>
-          <h3 className={styles.sectionTitle}>{t("create_tender.sec_documents")}</h3>
-
-          <div className={styles.row}>
-            <div className={styles.fieldGroup}>
-              <label htmlFor="attachment_type">{t("create_tender.lbl_attachment_type")}</label>
-              <select
-                id="attachment_type"
-                name="type"
-                value={currentAttachment.type}
-                onChange={handleAttachmentInputChange}
-                className={styles.selectField}
-              >
-                <option value="TECHNICAL_CONDITIONS">{t("create_tender.opt_att_tech")}</option>
-                <option value="FINANCIAL_CONDITIONS">{t("create_tender.opt_att_fin")}</option>
-                <option value="ADMINISTRATIVE_CONDITIONS">{t("create_tender.opt_att_admin")}</option>
-                <option value="QUANTITY_SCHEDULE">{t("create_tender.opt_att_qty")}</option>
-                <option value="OTHER">{t("create_tender.opt_att_other")}</option>
-              </select>
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label htmlFor="attachment_name">{t("create_tender.lbl_attachment_name")}</label>
-              <input
-                type="text"
-                id="attachment_name"
-                name="name"
-                placeholder={t("create_tender.ph_attachment_name")}
-                value={currentAttachment.name}
-                onChange={handleAttachmentInputChange}
-                className={styles.inputField}
-              />
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label htmlFor="attachment_desc">{t("create_tender.lbl_attachment_desc")}</label>
-              <input
-                type="text"
-                id="attachment_desc"
-                name="description"
-                placeholder={t("create_tender.ph_attachment_desc")}
-                value={currentAttachment.description}
-                onChange={handleAttachmentInputChange}
-                className={styles.inputField}
-              />
-            </div>
-          </div>
-
-          <div className={styles.fileUploadArea}>
-            <div className={styles.customFileInputWrapper}>
-              <input
-                type="file"
-                id="tender_document"
-                onChange={handleFileSelect}
-                className={styles.hiddenFileInput}
-              />
-              <label htmlFor="tender_document" className={styles.customFileInputLabel}>
-                <span>{t("create_tender.btn_choose_file")}</span>
-              </label>
-            </div>
-          </div>
-
-          {attachments.length > 0 && (
-            <div className={styles.attachmentsListContainer}>
-              <div className={styles.attachmentsGrid}>
-                {attachments.map((item) => (
-                  <div key={item.id} className={styles.attachmentCard}>
-                    <div className={styles.attachmentMeta}>
-                      <span className={styles.attachmentBadge}>{item.type}</span>
-                      <strong>{item.name}</strong>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveAttachment(item.id)}
-                      className={styles.removeAttachmentBtn}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </section>
 
         {/* Actions */}

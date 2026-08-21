@@ -15,7 +15,7 @@ export default function Detail({ tender, onBack, onDataChange }) {
   // حالات نافذة تأكيد الإجراءات (Publish / Cancel)
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
-    type: null, // 'PUBLISH' أو 'CANCEL'
+    type: null,
     title: '',
     message: '',
   });
@@ -46,6 +46,15 @@ export default function Detail({ tender, onBack, onDataChange }) {
   });
   const [isSavingAttachment, setIsSavingAttachment] = useState(false);
 
+  // 🔹 دالة معالجة آمنة لفك الكائنات وإرجاع النص بسلام لمنع الشاشة البيضاء
+  const renderSafeValue = (val, fallback = '-') => {
+    if (val === null || val === undefined) return fallback;
+    if (typeof val === 'object') {
+      return val.org_name || val.name || val.title || val.id || val._id || fallback;
+    }
+    return String(val);
+  };
+
   const fetchAttachments = useCallback(async (tenderId) => {
     if (!tenderId) return;
     setLoadingAttachments(true);
@@ -56,7 +65,6 @@ export default function Detail({ tender, onBack, onDataChange }) {
     setLoadingAttachments(false);
   }, []);
 
-  // دالة لإعادة جلب بيانات المناقصة وتحديث العرض
   const refreshTenderData = useCallback(async (tenderId) => {
     const res = await tendersService.getAllTenders();
     if (res.success) {
@@ -88,7 +96,6 @@ export default function Detail({ tender, onBack, onDataChange }) {
     }
   }, [tender, fetchAttachments]);
 
-  // --- معالجة فتح وإغلاق نوافذ تأكيد النشر والإلغاء ---
   const handleOpenConfirmModal = (type) => {
     if (type === 'PUBLISH') {
       setConfirmModal({
@@ -111,7 +118,6 @@ export default function Detail({ tender, onBack, onDataChange }) {
     setConfirmModal({ isOpen: false, type: null, title: '', message: '' });
   };
 
-  // تنفيذ عملية النشر أو الإلغاء
   const handleExecuteStatusAction = async () => {
     if (!data) return;
     const tenderId = data.id || data._id;
@@ -136,7 +142,6 @@ export default function Detail({ tender, onBack, onDataChange }) {
     }
   };
 
-  // --- معالجة فتح وإغلاق تعديل المناقصة ---
   const handleOpenTenderEditModal = () => {
     if (!data) return;
     setTenderForm({
@@ -172,7 +177,6 @@ export default function Detail({ tender, onBack, onDataChange }) {
     setIsSavingTender(false);
   };
 
-  // --- معالجة الملحقات ---
   const handleOpenAddAttachmentModal = () => {
     setEditingAttachment(null);
     setAttachmentForm({
@@ -279,7 +283,7 @@ export default function Detail({ tender, onBack, onDataChange }) {
     <div className={styles.container}>
       {/* الهيدر العلوي */}
       <div className={styles.topHeader}>
-        <h1 className={styles.mainTitle}>{data.title}</h1>
+        <h1 className={styles.mainTitle}>{renderSafeValue(data.title, 'بدون عنوان')}</h1>
       </div>
 
       {/* المربعين العلوية: معلومات أساسية + المالية والجدول الزمني */}
@@ -290,7 +294,7 @@ export default function Detail({ tender, onBack, onDataChange }) {
           <div className={styles.cardBody}>
             <div className={styles.row}>
               <span className={styles.valueHighlight}>
-                {data.currency || 'USD'} {formatValue(data.estimated_value)}
+                {renderSafeValue(data.currency, 'USD')} {formatValue(data.estimated_value)}
               </span>
               <span className={styles.label}>القيمة التقديرية:</span>
             </div>
@@ -310,23 +314,23 @@ export default function Detail({ tender, onBack, onDataChange }) {
           <h3 className={styles.cardHeader}>معلومات اساسية</h3>
           <div className={styles.cardBody}>
             <div className={styles.row}>
-              <span className={styles.value}>{data.status || 'DRAFT'}</span>
+              <span className={styles.value}>{renderSafeValue(data.status, 'DRAFT')}</span>
               <span className={styles.label}>الحالة:</span>
             </div>
             <div className={styles.row}>
-              <span className={styles.value}>{data.type || '-'}</span>
+              <span className={styles.value}>{renderSafeValue(data.type)}</span>
               <span className={styles.label}>النوع:</span>
             </div>
             <div className={styles.row}>
-              <span className={styles.value}>{data.category || '-'}</span>
+              <span className={styles.value}>{renderSafeValue(data.category)}</span>
               <span className={styles.label}>الفئة:</span>
             </div>
             <div className={styles.row}>
-              <span className={styles.value}>{data.execution_location || '-'}</span>
+              <span className={styles.value}>{renderSafeValue(data.execution_location)}</span>
               <span className={styles.label}>مكان التنفيذ:</span>
             </div>
             <div className={styles.row}>
-              <span className={styles.value}>{data.publisher_org_id || '-'}</span>
+              <span className={styles.value}>{renderSafeValue(data.publisher_org_id)}</span>
               <span className={styles.label}>معرف المنظمة:</span>
             </div>
           </div>
@@ -337,7 +341,7 @@ export default function Detail({ tender, onBack, onDataChange }) {
       <div className={styles.card}>
         <h3 className={styles.cardHeader}>الوصف التفصيلي</h3>
         <div className={styles.cardBodyCenter}>
-          <p className={styles.descriptionBox}>{data.description || 'لا يوجد وصف متاح.'}</p>
+          <p className={styles.descriptionBox}>{renderSafeValue(data.description, 'لا يوجد وصف متاح.')}</p>
         </div>
       </div>
 
@@ -377,9 +381,9 @@ export default function Detail({ tender, onBack, onDataChange }) {
                   </div>
                 )}
                 <div className={styles.attachmentText}>
-                  <div className={styles.attachmentName}>{att.name || 'ملحق'}</div>
+                  <div className={styles.attachmentName}>{renderSafeValue(att.name, 'ملحق')}</div>
                   <div className={styles.attachmentType}>
-                    النوع: <span>{att.type}</span>
+                    النوع: <span>{renderSafeValue(att.type)}</span>
                   </div>
                 </div>
               </div>
@@ -388,9 +392,8 @@ export default function Detail({ tender, onBack, onDataChange }) {
         </div>
       </div>
 
-      {/* 🟢 قسم الأزرار المجمع أسفل الشاشة */}
+      {/* قسم الأزرار المجمع أسفل الشاشة */}
       <div className={styles.bottomActionsContainer}>
-        {/* زر نشر المناقصة (يظهر في حالة المسودة فقط) */}
         {isDraft && (
           <button
             className={styles.publishTenderBtn}
@@ -401,14 +404,12 @@ export default function Detail({ tender, onBack, onDataChange }) {
           </button>
         )}
 
-        {/* زر تعديل المناقصة */}
         {isDraft && (
           <button className={styles.editTenderBtn} onClick={handleOpenTenderEditModal}>
             ✏️ تعديل المناقصة
           </button>
         )}
 
-        {/* زر إلغاء المناقصة (يظهر طالما لم تلغَ بعد) */}
         {isNotCancelled && (
           <button
             className={styles.cancelTenderBtn}
@@ -419,13 +420,12 @@ export default function Detail({ tender, onBack, onDataChange }) {
           </button>
         )}
 
-        {/* زر العودة */}
         <button className={styles.backBtn} onClick={onBack}>
           ← {t('create_tender.cancel_return', 'إلغاء والعودة')}
         </button>
       </div>
 
-      {/* 🟢 Modal تأكيد الإجراءات (نشر / إلغاء) */}
+      {/* Modal تأكيد الإجراءات */}
       {confirmModal.isOpen && (
         <div className={styles.modalOverlay}>
           <div className={styles.confirmModalContent}>
@@ -457,7 +457,7 @@ export default function Detail({ tender, onBack, onDataChange }) {
         </div>
       )}
 
-      {/* 🟢 Modal تعديل المناقصة */}
+      {/* Modal تعديل المناقصة */}
       {showTenderEditModal && (
         <div className={styles.modalOverlay}>
           <div className={`${styles.modalContent} ${styles.modalLarge}`}>
@@ -587,7 +587,7 @@ export default function Detail({ tender, onBack, onDataChange }) {
         </div>
       )}
 
-      {/* 🟢 Modal الملحقات */}
+      {/* Modal الملحقات */}
       {showAttachmentModal && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>

@@ -68,7 +68,8 @@ export default function Sidebar({ onLogout, isOpen, onClose }) {
                   <rect x="14" y="12" width="7" height="9" rx="1" />
                   <rect x="3" y="16" width="7" height="5" rx="1" />
                 </svg>
-                <span>{t('sidebar.active_tenders')}</span>
+                {/* 🟢 تغيير الاسم إلى المناقصات بدلاً من المناقصات النشطة */}
+                <span>المناقصات</span>
               </a>
             </li>
             <li className={`${styles['nav-item']} ${currentHash === '#new-tender' ? styles.active : ''}`}>
@@ -109,16 +110,9 @@ export default function Sidebar({ onLogout, isOpen, onClose }) {
           </ul>
         </nav>
 
-        {/* Footer User Info */}
+        {/* Footer */}
         <div className={styles['sidebar-footer']}>
-          <div className={styles['footer-user']}>
-            <div className={styles.avatar}>N</div>
-            <div className={styles['user-info']}>
-              <span className={styles['user-role']}>{t('sidebar.verified_partner')}</span>
-              <span className={styles['user-name']}>Namaa Co.</span>
-            </div>
-          </div>
-          
+          {/* 🟢 تم حذف مربع شريك معتمد و Namaa Co. بناءً على طلبك */}
           <LogoutButton 
             className={styles['logout-btn']} 
             onLogout={onLogout} 
