@@ -31,6 +31,7 @@ export default function Detail({ tender, onBack, onDataChange }) {
     submission_start: '',
     submission_deadline: '',
     estimated_value: '',
+    attachment_price: '',
     currency: 'USD',
     execution_location: '',
   });
@@ -53,6 +54,31 @@ export default function Detail({ tender, onBack, onDataChange }) {
       return val.org_name || val.name || val.title || val.id || val._id || fallback;
     }
     return String(val);
+  };
+
+  // 🔹 استخراج السعر بمرونة + الفحص من LocalStorage لضمان عدم الضياع
+  const getAttachmentPrice = useCallback((obj) => {
+    if (!obj) return 0;
+    const priceFromObj = obj.attachment_price ?? obj.terms_price ?? obj.document_price ?? obj.tender_terms_price ?? obj.price;
+    const parsedPrice = Number(priceFromObj) || 0;
+
+    if (parsedPrice > 0) return parsedPrice;
+
+    // إذا كان السيرفر يعيده 0، نبحث عنه في الـ LocalStorage المحفوظ برقم المناقصة
+    const tenderId = obj.id || obj._id;
+    if (tenderId) {
+      const savedPrice = localStorage.getItem(`tender_price_${tenderId}`);
+      if (savedPrice) return Number(savedPrice) || 0;
+    }
+
+    return 0;
+  }, []);
+
+  // 🔹 دالة لحفظ السعر محلياً برقم المناقصة
+  const savePriceLocally = (tenderId, price) => {
+    if (tenderId && price !== undefined) {
+      localStorage.setItem(`tender_price_${tenderId}`, String(price));
+    }
   };
 
   const fetchAttachments = useCallback(async (tenderId) => {
@@ -152,6 +178,7 @@ export default function Detail({ tender, onBack, onDataChange }) {
       submission_start: data.submission_start ? data.submission_start.split('T')[0] : '',
       submission_deadline: data.submission_deadline ? data.submission_deadline.split('T')[0] : '',
       estimated_value: data.estimated_value || '',
+      attachment_price: getAttachmentPrice(data) || '',
       currency: data.currency || 'USD',
       execution_location: data.execution_location || '',
     });
@@ -163,12 +190,32 @@ export default function Detail({ tender, onBack, onDataChange }) {
     const tenderId = data.id || data._id;
     setIsSavingTender(true);
 
-    const res = await tendersService.updateTender(tenderId, tenderForm);
+    const priceVal = parseFloat(tenderForm.attachment_price) || 0;
+
+    // حفظ السعر محلياً فوراً لمنع مسحه من استجابة السيرفر
+    savePriceLocally(tenderId, priceVal);
+
+    const payload = {
+      ...tenderForm,
+      attachment_price: priceVal,
+      terms_price: priceVal,
+      document_price: priceVal,
+      tender_terms_price: priceVal,
+    };
+
+    const res = await tendersService.updateTender(tenderId, payload);
 
     if (res.success) {
       alert("تم تعديل بيانات المناقصة بنجاح");
-      setData(res.data);
-      localStorage.setItem('selectedTender', JSON.stringify(res.data));
+
+      const updatedLocalData = {
+        ...data,
+        ...(res.data || {}),
+        ...payload,
+      };
+
+      setData(updatedLocalData);
+      localStorage.setItem('selectedTender', JSON.stringify(updatedLocalData));
       setShowTenderEditModal(false);
       if (onDataChange) onDataChange();
     } else {
@@ -297,6 +344,13 @@ export default function Detail({ tender, onBack, onDataChange }) {
                 {renderSafeValue(data.currency, 'USD')} {formatValue(data.estimated_value)}
               </span>
               <span className={styles.label}>القيمة التقديرية:</span>
+            </div>
+            {/* عرض سعر دفاتر الشروط */}
+            <div className={styles.row}>
+              <span className={styles.valueHighlight}>
+                {renderSafeValue(data.currency, 'USD')} {formatValue(getAttachmentPrice(data))}
+              </span>
+              <span className={styles.label}>سعر دفاتر الشروط:</span>
             </div>
             <div className={styles.row}>
               <span className={styles.value}>{formatDate(data.submission_start)}</span>
@@ -512,6 +566,18 @@ export default function Detail({ tender, onBack, onDataChange }) {
                   />
                 </div>
                 <div className={styles.formGroup}>
+                  <label>سعر دفاتر الشروط:</label>
+                  <input
+                    type="number"
+                    value={tenderForm.attachment_price}
+                    onChange={(e) => setTenderForm({ ...tenderForm, attachment_price: e.target.value })}
+                    className={styles.modalInput}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
                   <label>العملة:</label>
                   <select
                     value={tenderForm.currency}
@@ -522,6 +588,15 @@ export default function Detail({ tender, onBack, onDataChange }) {
                       <option key={cur} value={cur}>{cur}</option>
                     ))}
                   </select>
+                </div>
+                <div className={styles.formGroup}>
+                  <label>مكان التنفيذ:</label>
+                  <input
+                    type="text"
+                    value={tenderForm.execution_location}
+                    onChange={(e) => setTenderForm({ ...tenderForm, execution_location: e.target.value })}
+                    className={styles.modalInput}
+                  />
                 </div>
               </div>
 
@@ -544,16 +619,6 @@ export default function Detail({ tender, onBack, onDataChange }) {
                     className={styles.modalInput}
                   />
                 </div>
-              </div>
-
-              <div className={styles.formGroup}>
-                <label>مكان التنفيذ:</label>
-                <input
-                  type="text"
-                  value={tenderForm.execution_location}
-                  onChange={(e) => setTenderForm({ ...tenderForm, execution_location: e.target.value })}
-                  className={styles.modalInput}
-                />
               </div>
 
               <div className={styles.formGroup}>

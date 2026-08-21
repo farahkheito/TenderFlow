@@ -16,6 +16,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
     submission_deadline: "",
     estimated_value: "",
     currency: "SYP",
+    attachment_price: "",
     execution_location: "",
   });
 
@@ -30,6 +31,11 @@ export default function CreateTender({ onAddTender, onCancel }) {
     if (!dateString) return "";
     const timePart = isEndOfDay ? "23:59:59.000Z" : "08:00:00.000Z";
     return new Date(`${dateString}T${timePart}`).toISOString();
+  };
+
+  // دالة لتنظيف النجوم من أي نص مترجم
+  const removeStars = (text) => {
+    return text ? text.replace(/\*/g, "").trim() : "";
   };
 
   const handleSubmit = useCallback(
@@ -53,6 +59,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
         submission_deadline: formatIsoDate(formData.submission_deadline, true),
         estimated_value: parseFloat(formData.estimated_value) || 0,
         currency: formData.currency,
+        attachment_price: parseFloat(formData.attachment_price) || 0,
         execution_location: formData.execution_location,
       };
 
@@ -60,12 +67,9 @@ export default function CreateTender({ onAddTender, onCancel }) {
         const result = await tendersService.createTender(tenderPayload);
 
         if (result.success && result.data) {
-          // 🟢 1. استدعاء الدالة الأم لإعادة جلب البيانات بالجدول الرئيسي
           if (onAddTender) {
             await onAddTender(result.data, []);
           }
-
-          // 🟢 2. التوجيه الفوري والمباشر إلى الرئيسية
           window.location.hash = "#dashboard";
         } else {
           alert(result.message || "Failed to create tender.");
@@ -99,7 +103,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
 
           <div className={styles.row}>
             <div className={styles.fieldGroup}>
-              <label htmlFor="title">{t("create_tender.lbl_title")}</label>
+              <label htmlFor="title">{removeStars(t("create_tender.lbl_title")) || "عنوان المناقصة"}</label>
               <input
                 type="text"
                 id="title"
@@ -113,7 +117,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
             </div>
 
             <div className={styles.fieldGroup}>
-              <label htmlFor="type">{t("create_tender.lbl_type")}</label>
+              <label htmlFor="type">{removeStars(t("create_tender.lbl_type")) || "نوع المناقصة"}</label>
               <select
                 id="type"
                 name="type"
@@ -130,7 +134,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
             </div>
 
             <div className={styles.fieldGroup}>
-              <label htmlFor="category">{t("create_tender.lbl_category")}</label>
+              <label htmlFor="category">{removeStars(t("create_tender.lbl_category")) || "الفئة"}</label>
               <select
                 id="category"
                 name="category"
@@ -148,7 +152,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
           </div>
 
           <div className={styles.fieldGroupFull}>
-            <label htmlFor="description">{t("create_tender.lbl_description")}</label>
+            <label htmlFor="description">{removeStars(t("create_tender.lbl_description")) || "الوصف الكامل للمناقصة"}</label>
             <textarea
               id="description"
               name="description"
@@ -168,7 +172,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
 
           <div className={styles.row}>
             <div className={styles.fieldGroup}>
-              <label htmlFor="estimated_value">{t("create_tender.lbl_estimated_value")}</label>
+              <label htmlFor="estimated_value">{removeStars(t("create_tender.lbl_estimated_value")) || "القيمة التقديرية"}</label>
               <input
                 type="number"
                 id="estimated_value"
@@ -182,7 +186,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
             </div>
 
             <div className={styles.fieldGroup}>
-              <label htmlFor="currency">{t("create_tender.lbl_currency")}</label>
+              <label htmlFor="currency">{removeStars(t("create_tender.lbl_currency")) || "العملة"}</label>
               <select
                 id="currency"
                 name="currency"
@@ -199,7 +203,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
             </div>
 
             <div className={styles.fieldGroup}>
-              <label htmlFor="execution_location">{t("create_tender.lbl_execution_location")}</label>
+              <label htmlFor="execution_location">{removeStars(t("create_tender.lbl_execution_location")) || "مكان التنفيذ"}</label>
               <input
                 type="text"
                 id="execution_location"
@@ -215,7 +219,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
 
           <div className={styles.row}>
             <div className={styles.fieldGroup}>
-              <label htmlFor="submission_start">{t("create_tender.lbl_start_date")}</label>
+              <label htmlFor="submission_start">{removeStars(t("create_tender.lbl_start_date")) || "تاريخ البدء"}</label>
               <input
                 type="date"
                 id="submission_start"
@@ -228,7 +232,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
             </div>
 
             <div className={styles.fieldGroup}>
-              <label htmlFor="submission_deadline">{t("create_tender.lbl_deadline")}</label>
+              <label htmlFor="submission_deadline">{removeStars(t("create_tender.lbl_deadline")) || "الموعد النهائي للتقديم"}</label>
               <input
                 type="date"
                 id="submission_deadline"
@@ -236,6 +240,22 @@ export default function CreateTender({ onAddTender, onCancel }) {
                 value={formData.submission_deadline}
                 onChange={handleChange}
                 required
+                className={styles.inputField}
+              />
+            </div>
+          </div>
+
+          {/* سعر دفاتر الشروط بدون نجمة وبمقاس متناسق */}
+          <div className={styles.row} style={{ marginTop: "10px" }}>
+            <div className={styles.fieldGroup} style={{ maxWidth: "32%" }}>
+              <label htmlFor="attachment_price">سعر دفاتر الشروط</label>
+              <input
+                type="number"
+                id="attachment_price"
+                name="attachment_price"
+                placeholder="مثال: 50000"
+                value={formData.attachment_price}
+                onChange={handleChange}
                 className={styles.inputField}
               />
             </div>
