@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { tendersService } from '../../../services/tenders.service';
+import { tendersService } from "../../../../services/tenders.service";
 
 // 🚀 Lazy load modal components for Committee Portal
 const BidEvaluationForm = lazy(() => import('./BidEvaluationForm'));
