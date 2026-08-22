@@ -38,7 +38,7 @@ export default function CreateTender({ onAddTender, onCancel }) {
     return text ? text.replace(/\*/g, "").trim() : "";
   };
 
-  const handleSubmit = useCallback(
+ const handleSubmit = useCallback(
     async () => {
       if (!formData.title.trim()) return alert(t("create_tender.err_title") || "Please enter tender title.");
       if (!formData.description.trim()) return alert(t("create_tender.err_desc") || "Please enter description.");
@@ -59,7 +59,6 @@ export default function CreateTender({ onAddTender, onCancel }) {
         submission_deadline: formatIsoDate(formData.submission_deadline, true),
         estimated_value: parseFloat(formData.estimated_value) || 0,
         currency: formData.currency,
-        attachment_price: parseFloat(formData.attachment_price) || 0,
         execution_location: formData.execution_location,
       };
 

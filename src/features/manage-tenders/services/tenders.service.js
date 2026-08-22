@@ -179,7 +179,7 @@ export const tendersService = {
   },
 
   // 🟢 3. إنشاء مناقصة جديدة
-  createTender: async (tenderData) => {
+createTender: async (tenderData) => {
     try {
       const payload = {
         title: tenderData.title,
@@ -207,10 +207,8 @@ export const tendersService = {
 
       return { success: true, data: createdTender };
     } catch (error) {
-      // 🚨 طباعة التفاصيل الدقيقة الصادرة من السيرفر
       console.log("❌ Server Error Status:", error.response?.status);
       console.log("❌ Server Error Data:", error.response?.data);
-      console.log("❌ Headers Sent:", error.config?.headers);
 
       let message = 'فشل إنشاء المناقصة';
       if (error.response) {
@@ -221,7 +219,7 @@ export const tendersService = {
   },
 
   // 🟢 4. تعديل مناقصة
-  updateTender: async (tenderId, tenderData) => {
+updateTender: async (tenderId, tenderData) => {
     try {
       const payload = {
         title: tenderData.title,
@@ -247,7 +245,6 @@ export const tendersService = {
       };
     }
   },
-
   // 🟢 5. نشر المناقصة
   publishTender: async (tenderId) => {
     try {
